@@ -108,6 +108,21 @@ final class BusinessRulesTest extends KernelTestCase
         $this->book($this->passenger, 0, 2, 1, new \DateTimeImmutable('+5 days'));
     }
 
+
+    public function testOnNePeutPasReserverZeroPlace(): void
+    {
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Il faut réserver au moins une place.');
+        $this->book($this->passenger, 0, 2, 0);
+    }
+
+        public function testPortionALEnversRefusee(): void
+    {
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Portion de trajet invalide.');
+        $this->book($this->passenger, 2, 0, 1);
+    }
+
     /**
      * Deux réservations simultanées : on simule une autre transaction qui tient déjà
      * le verrou du trajet. Notre réservation doit attendre ce verrou (ici jusqu'au timeout),
