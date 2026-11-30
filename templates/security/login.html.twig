@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body p-4 p-md-5">
+            <div class="auth-icon">🚗</div>
+            <h1 class="h4 text-center mb-1">Bon retour !</h1>
+            <p class="text-center text-muted mb-4">Connectez-vous pour réserver ou publier un trajet.</p>
+
+            {% if error %}
+                <div class="alert alert-danger py-2">E-mail ou mot de passe incorrect.</div>
+            {% endif %}
+
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">E-mail</label>
+                    <input class="form-control" type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" placeholder="vous@exemple.ma" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Mot de passe</label>
+                    <input class="form-control" type="password" id="password" name="_password" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn btn-success w-100 py-2">Se connecter</button>
+            </form>
+
+            <p class="text-center mt-3 mb-3 small">Pas encore de compte ? <a href="{{ path('app_register') }}" class="fw-semibold">Inscrivez-vous</a></p>
+
+            <div class="demo-accounts">
+                <strong>Comptes de démonstration</strong> (mot de passe <code>password</code>)<br>
+                Passagère : <code>imane@demo.ma</code> · Conducteur : <code>youssef@demo.ma</code><br>
+                Administrateur : <code>admin@covoiturage.ma</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

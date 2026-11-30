@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profile.fullName }}{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <div class="display-6">{{ profile.firstName|first }}{{ profile.lastName|first }}</div>
+                <h1 class="h4 mt-2">{{ profile.fullName }}</h1>
+                <p class="text-muted small">Membre depuis {{ profile.createdAt|date('m/Y') }}</p>
+                <div class="fs-4">
+                    {% if rating.count > 0 %}★ {{ rating.average }} / 5{% else %}—{% endif %}
+                </div>
+                <div class="small text-muted">{{ rating.count }} avis</div>
+                <hr>
+                <div class="small">{{ completedTrips }} trajet(s) effectué(s) comme conducteur</div>
+                <div class="small {{ cancelledTrips > 0 ? 'text-danger' }}">{{ cancelledTrips }} trajet(s) annulé(s) par le conducteur</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <h2 class="h5">Avis reçus</h2>
+        {% for review in reviews %}
+            <div class="card mb-2 shadow-sm">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ review.author.fullName }}</strong>
+                        <span>{% for i in 1..5 %}{{ i <= review.rating ? '★' : '☆' }}{% endfor %}</span>
+                    </div>
+                    {% if review.comment %}<p class="mb-1">{{ review.comment }}</p>{% endif %}
+                    <div class="small text-muted">
+                        {{ review.booking.fromStop.city.name }} → {{ review.booking.toStop.city.name }}, {{ review.createdAt|date('d/m/Y') }}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Pas encore d'avis.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

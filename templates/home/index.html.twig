@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block hero %}
+<section class="hero">
+    <div class="container">
+        <h1 class="mb-2">Voyagez ensemble à travers le Maroc</h1>
+        <p class="mb-4">D'Agadir à Tanger, réservez tout ou partie d'un trajet, à prix partagé.</p>
+
+        <form method="get" action="{{ path('app_home') }}" class="search-box">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <select class="form-select" name="from" aria-label="Départ" required>
+                        <option value="">📍 Départ</option>
+                        {% for city in cities %}
+                            <option value="{{ city.id }}" {{ search.from == city.id ? 'selected' }}>{{ city.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="to" aria-label="Arrivée" required>
+                        <option value="">🏁 Arrivée</option>
+                        {% for city in cities %}
+                            <option value="{{ city.id }}" {{ search.to == city.id ? 'selected' }}>{{ city.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" type="date" name="date" value="{{ search.date }}" aria-label="Date" required>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-success">Rechercher</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        {% if results is not null %}
+            <h2 class="h4 mt-2 mb-3">{{ results|length }} trajet{{ results|length > 1 ? 's' }} disponible{{ results|length > 1 ? 's' }}</h2>
+            {% for result in results %}
+                {% include '_trip_card.html.twig' with {trip: result.trip, from: result.from, to: result.to} only %}
+            {% else %}
+                <div class="card"><div class="card-body p-4 text-center">
+                    <div class="fs-1">🔍</div>
+                    <p class="mb-0 text-muted">Aucun trajet ce jour-là. Essayez une autre date.</p>
+                </div></div>
+            {% endfor %}
+        {% else %}
+            <h2 class="h4 mt-2 mb-3">Prochains départs</h2>
+            {% for trip in upcoming %}
+                {% include '_trip_card.html.twig' with {trip: trip} only %}
+            {% else %}
+                <p class="text-muted">Aucun trajet publié pour le moment.</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+{% if results is null %}
+<div class="row g-4 mt-4 features">
+    <div class="col-md-4">
+        <div class="feature-icon mb-2">🛣️</div>
+        <h3 class="h6">Réservez une portion</h3>
+        <p class="text-muted small mb-0">Montez ou descendez à une étape : vous ne payez que les tronçons parcourus.</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon mb-2">🔒</div>
+        <h3 class="h6">Jamais de surréservation</h3>
+        <p class="text-muted small mb-0">Les places sont comptées tronçon par tronçon, même quand deux personnes réservent en même temps.</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon mb-2">⭐</div>
+        <h3 class="h6">Des avis vérifiés</h3>
+        <p class="text-muted small mb-0">Seuls les passagers ayant réellement voyagé peuvent noter un conducteur.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

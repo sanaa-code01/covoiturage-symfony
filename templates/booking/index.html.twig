@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+<h1 class="h3 mb-3">Mes réservations</h1>
+
+{% for booking in bookings %}
+    {% set status = booking.status.value %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <a class="fs-5 fw-semibold" href="{{ path('app_trip_show', {id: booking.trip.id}) }}">
+                        {{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}
+                    </a>
+                    <div class="text-muted">
+                        {{ booking.fromStop.departureAt|date('d/m/Y H:i') }} · {{ booking.seats }} place(s) · {{ booking.totalPriceCents|mad }}
+                    </div>
+                    <div class="small">Conducteur : <a href="{{ path('app_profile', {id: booking.trip.driver.id}) }}">{{ booking.trip.driver.fullName }}</a></div>
+                </div>
+                <div class="text-end">
+                    <span class="badge {{ status == 'confirmed' ? 'text-bg-success' : (status == 'completed' ? 'text-bg-primary' : 'text-bg-secondary') }}">{{ booking.status.label }}</span>
+                    {% if booking.refundCents is not null %}
+                        <div class="small text-muted mt-1">Remboursé : {{ booking.refundCents|mad }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if refunds[booking.id] is defined %}
+                <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}" class="mt-2"
+                      onsubmit="return confirm('Annuler cette réservation ? Remboursement : {{ refunds[booking.id]|mad }}');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ booking.id) }}">
+                    <button class="btn btn-sm btn-outline-danger">Annuler (remboursement {{ refunds[booking.id]|mad }})</button>
+                </form>
+            {% elseif status == 'confirmed' %}
+                <p class="small text-muted mt-2 mb-0">Annulation impossible le jour du trajet.</p>
+            {% endif %}
+
+            {% if status == 'completed' and booking.id not in reviewed %}
+                <form method="post" action="{{ path('app_booking_review', {id: booking.id}) }}" class="row g-2 mt-2 align-items-end">
+                    <input type="hidden" name="_token" value="{{ csrf_token('review' ~ booking.id) }}">
+                    <div class="col-auto">
+                        <label class="form-label small" for="rating-{{ booking.id }}">Votre note</label>
+                        <select class="form-select form-select-sm" id="rating-{{ booking.id }}" name="rating">
+                            {% for i in 5..1 %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col">
+                        <input class="form-control form-control-sm" name="comment" maxlength="1000" placeholder="Un commentaire sur le trajet (facultatif)">
+                    </div>
+                    <div class="col-auto"><button class="btn btn-sm btn-primary">Noter le conducteur</button></div>
+                </form>
+            {% elseif status == 'completed' %}
+                <p class="small text-success mt-2 mb-0">✓ Avis déposé</p>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p class="text-muted">Aucune réservation. <a href="{{ path('app_home') }}">Chercher un trajet</a></p>
+{% endfor %}
+{% endblock %}

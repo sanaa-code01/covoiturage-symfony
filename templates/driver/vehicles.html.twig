@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes véhicules{% endblock %}
+
+{% block body %}
+<h1 class="h3 mb-3">Mes véhicules</h1>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        {% for vehicle in vehicles %}
+            <div class="card mb-2 shadow-sm">
+                <div class="card-body py-2">
+                    <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong>{% if vehicle.color %} · {{ vehicle.color }}{% endif %}
+                    <div class="small text-muted">{{ vehicle.plate }} · {{ vehicle.seats }} places passagers</div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucun véhicule. Ajoutez-en un pour devenir conducteur.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        <form method="post" class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Ajouter un véhicule</h2>
+                <input type="hidden" name="_token" value="{{ csrf_token('new_vehicle') }}">
+                <div class="row g-2">
+                    <div class="col-6"><input class="form-control" name="brand" placeholder="Marque (ex. Dacia)" required></div>
+                    <div class="col-6"><input class="form-control" name="model" placeholder="Modèle (ex. Logan)" required></div>
+                    <div class="col-6"><input class="form-control" name="color" placeholder="Couleur"></div>
+                    <div class="col-6"><input class="form-control" name="plate" placeholder="Immatriculation" required></div>
+                    <div class="col-6">
+                        <label class="form-label small" for="v-seats">Places passagers</label>
+                        <input class="form-control" type="number" id="v-seats" name="seats" min="1" max="8" value="4" required>
+                    </div>
+                </div>
+                <button class="btn btn-success mt-3">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

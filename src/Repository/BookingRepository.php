@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Booking;
 use App\Entity\Trip;
+use App\Entity\User;
 use App\Enum\BookingStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -51,5 +52,20 @@ class BookingRepository extends ServiceEntityRepository
             ->setParameter('statuses', self::ACTIVE_STATUSES)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /** @return list<Booking> réservations d'un passager, les plus récentes d'abord */
+    public function findForPassenger(User $passenger): array
+    {
+        return $this->createQueryBuilder('b')
+            ->addSelect('t', 'f', 'ts')
+            ->join('b.trip', 't')
+            ->join('b.fromStop', 'f')
+            ->join('b.toStop', 'ts')
+            ->where('b.passenger = :passenger')
+            ->setParameter('passenger', $passenger)
+            ->orderBy('f.departureAt', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 }

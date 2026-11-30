@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes trajets{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mes trajets (conducteur)</h1>
+    <a class="btn btn-success" href="{{ path('app_driver_trip_new') }}">+ Publier un trajet</a>
+</div>
+
+{% for trip in trips %}
+    {% set status = trip.status.value %}
+    {% set activeBookings = trip.bookings|filter(b => b.status.value in ['confirmed', 'completed']) %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <a class="fs-5 fw-semibold" href="{{ path('app_trip_show', {id: trip.id}) }}">{{ trip }}</a>
+                    <div class="text-muted">
+                        {{ trip.departureAt|date('d/m/Y H:i') }} ·
+                        {% for stop in trip.stops %}{{ stop.city.name }}{% if not loop.last %} → {% endif %}{% endfor %}
+                    </div>
+                </div>
+                <span class="badge align-self-start {{ status == 'published' ? 'text-bg-success' : (status == 'completed' ? 'text-bg-primary' : 'text-bg-secondary') }}">{{ trip.status.label }}</span>
+            </div>
+
+            <h2 class="h6 mt-3">Passagers ({{ activeBookings|length }})</h2>
+            {% if activeBookings is empty %}
+                <p class="small text-muted">Aucune réservation pour l'instant.</p>
+            {% else %}
+                <table class="table table-sm small">
+                    <thead><tr><th>Passager</th><th>Portion</th><th>Places</th><th>Montant</th></tr></thead>
+                    <tbody>
+                    {% for booking in activeBookings %}
+                        <tr>
+                            <td>{{ booking.passenger.fullName }}{% if booking.passenger.phone %} · {{ booking.passenger.phone }}{% endif %}</td>
+                            <td>{{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}</td>
+                            <td>{{ booking.seats }}</td>
+                            <td>{{ booking.totalPriceCents|mad }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            {% if status == 'published' %}
+                <div class="d-flex gap-2">
+                    {% if trip.departureAt > now %}
+                        <form method="post" action="{{ path('app_driver_trip_cancel', {id: trip.id}) }}"
+                              onsubmit="return confirm('Annuler ce trajet ? Tous les passagers seront remboursés à 100 % et l\'annulation sera visible sur votre profil.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cancel_trip' ~ trip.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Annuler le trajet</button>
+                        </form>
+                    {% endif %}
+                    {% if trip.lastStop.departureAt <= now %}
+                        <form method="post" action="{{ path('app_driver_trip_complete', {id: trip.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('complete_trip' ~ trip.id) }}">
+                            <button class="btn btn-sm btn-primary">Marquer comme effectué</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p class="text-muted">Vous n'avez publié aucun trajet.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{# Carte d'un trajet. Variables : trip, et optionnellement from / to (portion recherchée) #}
+{% set from = from ?? trip.firstStop %}
+{% set to = to ?? trip.lastStop %}
+{# Prix d'une place sur la portion = somme des tronçons traversés (décision D2) #}
+{% set price = 0 %}
+{% for stop in trip.stops %}
+    {% if stop.position >= from.position and stop.position < to.position %}
+        {% set price = price + stop.priceToNextCents %}
+    {% endif %}
+{% endfor %}
+
+<a href="{{ path('app_trip_show', {id: trip.id, from: from.id, to: to.id}) }}" class="card card-hover mb-3 text-reset text-decoration-none">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between gap-3">
+            <div class="trip-times">
+                <span class="time">{{ from.departureAt|date('H:i') }}</span>
+                <span class="dot line"></span>
+                <span class="city">{{ from.city.name }}</span>
+
+                <span class="time">{{ to.departureAt|date('H:i') }}</span>
+                <span class="dot"></span>
+                <span class="city">{{ to.city.name }}</span>
+            </div>
+            <div class="text-end">
+                <div class="trip-price">{{ price|mad }}</div>
+                <div class="small text-muted">par place</div>
+            </div>
+        </div>
+
+        <hr class="my-3 opacity-25">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small">
+            <div class="d-flex align-items-center gap-2">
+                <span class="avatar">{{ trip.driver.firstName|first }}{{ trip.driver.lastName|first }}</span>
+                <span class="fw-semibold">{{ trip.driver.firstName }}</span>
+                <span class="text-muted">· {{ trip.vehicle.brand }} {{ trip.vehicle.model }}</span>
+            </div>
+            <div class="text-muted">
+                {{ from.departureAt|date('d/m/Y') }}
+                {% if trip.stops|length > 2 %}
+                    · via {% for stop in trip.stops|slice(1, trip.stops|length - 2) %}{{ stop.city.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</a>

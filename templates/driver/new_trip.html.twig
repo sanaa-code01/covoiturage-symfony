@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publier un trajet{% endblock %}
+
+{% block body %}
+<h1 class="h3 mb-3">Publier un trajet</h1>
+
+<form method="post" class="card shadow-sm">
+    <div class="card-body">
+        <input type="hidden" name="_token" value="{{ csrf_token('new_trip') }}">
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="vehicle">Véhicule</label>
+                <select class="form-select" id="vehicle" name="vehicle" required>
+                    {% for vehicle in vehicles %}
+                        <option value="{{ vehicle.id }}" {{ (form.vehicle ?? '') == vehicle.id ? 'selected' }}>{{ vehicle }} — {{ vehicle.seats }} places</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="seats">Places proposées</label>
+                <input class="form-control" type="number" id="seats" name="seats" min="1" max="8" value="{{ form.seats ?? 3 }}" required>
+            </div>
+        </div>
+
+        <h2 class="h6">Étapes, dans l'ordre</h2>
+        <p class="small text-muted">Laissez vides les lignes inutiles. Le prix d'une étape est celui du tronçon <strong>vers l'étape suivante</strong>, par place (rien pour la dernière étape).</p>
+
+        <table class="table align-middle">
+            <thead><tr><th>#</th><th>Ville</th><th>Horaire de passage</th><th>Prix vers l'étape suivante (DH)</th></tr></thead>
+            <tbody>
+            {% for i in 0..4 %}
+                {% set row = submitted[i] ?? {} %}
+                <tr>
+                    <td>{{ i == 0 ? 'Départ' : i + 1 }}</td>
+                    <td>
+                        <select class="form-select" name="stops[{{ i }}][city]" {{ i < 2 ? 'required' }}>
+                            <option value="">—</option>
+                            {% for city in cities %}
+                                <option value="{{ city.id }}" {{ (row.city ?? '') == city.id ? 'selected' }}>{{ city.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><input class="form-control" type="datetime-local" name="stops[{{ i }}][departureAt]" value="{{ row.departureAt ?? '' }}" {{ i < 2 ? 'required' }}></td>
+                    <td><input class="form-control" type="number" step="1" min="0" name="stops[{{ i }}][price]" value="{{ row.price ?? '' }}" placeholder="ex. 75"></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mb-3">
+            <label class="form-label" for="comment">Commentaire (facultatif)</label>
+            <textarea class="form-control" id="comment" name="comment" rows="2" placeholder="Point de rendez-vous, bagages…">{{ form.comment ?? '' }}</textarea>
+        </div>
+
+        <button class="btn btn-success">Publier</button>
+    </div>
+</form>
+{% endblock %}

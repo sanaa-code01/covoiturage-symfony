@@ -2,8 +2,11 @@
 
 namespace App\Service;
 
+use App\Entity\City;
 use App\Entity\Trip;
+use App\Entity\TripStop;
 use App\Entity\User;
+use App\Entity\Vehicle;
 use App\Enum\BookingStatus;
 use App\Enum\TripStatus;
 use App\Exception\BusinessRuleException;
@@ -17,6 +20,68 @@ final class TripService
         private readonly EntityManagerInterface $em,
         private readonly BookingRepository $bookings,
     ) {
+    }
+
+    /**
+     * Publication d'un trajet par un conducteur.
+     *
+     * @param list<array{city: ?City, departureAt: ?\DateTimeImmutable, priceCents: ?int}> $stops étapes dans l'ordre
+     */
+    public function publish(User $driver, ?Vehicle $vehicle, int $seats, array $stops, ?string $comment = null, ?\DateTimeImmutable $now = null): Trip
+    {
+        $now ??= new \DateTimeImmutable();
+
+        if (null === $vehicle || $vehicle->getOwner() !== $driver) {
+            throw new BusinessRuleException('Choisissez un de vos véhicules.');
+        }
+        if ($seats < 1 || $seats > $vehicle->getSeats()) {
+            throw new BusinessRuleException(sprintf('Le nombre de places doit être entre 1 et %d pour ce véhicule.', $vehicle->getSeats()));
+        }
+        if (count($stops) < 2) {
+            throw new BusinessRuleException('Un trajet a au moins un départ et une arrivée.');
+        }
+
+        $previous = null;
+        $cities = [];
+        foreach (array_values($stops) as $i => $stop) {
+            $isLast = $i === count($stops) - 1;
+            if (null === $stop['city'] || null === $stop['departureAt']) {
+                throw new BusinessRuleException(sprintf('Étape %d : ville et horaire obligatoires.', $i + 1));
+            }
+            if (in_array($stop['city'], $cities, true)) {
+                throw new BusinessRuleException(sprintf('La ville %s apparaît deux fois.', $stop['city']->getName()));
+            }
+            if (0 === $i && $stop['departureAt'] <= $now) {
+                throw new BusinessRuleException('Le départ doit être dans le futur.');
+            }
+            if (null !== $previous && $stop['departureAt'] <= $previous) {
+                throw new BusinessRuleException(sprintf('Étape %d : l\'horaire doit être après celui de l\'étape précédente.', $i + 1));
+            }
+            if (!$isLast && (null === $stop['priceCents'] || $stop['priceCents'] < 0)) {
+                throw new BusinessRuleException(sprintf('Étape %d : indiquez le prix du tronçon vers l\'étape suivante.', $i + 1));
+            }
+            $cities[] = $stop['city'];
+            $previous = $stop['departureAt'];
+        }
+
+        $trip = (new Trip())
+            ->setDriver($driver)
+            ->setVehicle($vehicle)
+            ->setSeatsOffered($seats)
+            ->setComment($comment ?: null);
+
+        foreach (array_values($stops) as $i => $stop) {
+            $isLast = $i === count($stops) - 1;
+            $trip->addStop((new TripStop())
+                ->setCity($stop['city'])
+                ->setDepartureAt($stop['departureAt'])
+                ->setPriceToNextCents($isLast ? null : $stop['priceCents']));
+        }
+
+        $this->em->persist($trip);
+        $this->em->flush();
+
+        return $trip;
     }
 
     /**
