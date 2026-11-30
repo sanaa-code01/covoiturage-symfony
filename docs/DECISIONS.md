@@ -99,3 +99,24 @@ Dès la première réservation, les horaires et les étapes sont figés.
 
 **Pourquoi :** le passager a réservé en fonction de ces horaires et de ces étapes,
 il faut les respecter.
+
+---
+
+## D8 — 2026-11-30 — Le style de l'interface
+
+**Constat :** la première version des écrans fonctionnait, mais je ne l'aimais pas :
+une simple barre verte et des cartes basiques, l'application ne donnait pas envie de réserver.
+
+**Options que j'ai envisagées :**
+- un style « application moderne », proche des plateformes de covoiturage connues ;
+- une touche marocaine (couleurs terre et sable, motifs zellige) ;
+- un style minimaliste ;
+- un mode sombre.
+
+**Ma décision :** le style « application moderne ».
+Un passager doit trouver un trajet en quelques secondes : une grande barre de recherche,
+des cartes avec l'horaire et le prix bien visibles, et des repères qu'il connaît déjà
+grâce aux autres applications de covoiturage.
+
+**Ce que j'ai corrigé moi-même :** après le nouveau design, le menu se coupait sur deux lignes
+(« Publier un / trajet »). J'ai ajouté une règle CSS (`white-space: nowrap`) pour le garder sur une seule ligne.
