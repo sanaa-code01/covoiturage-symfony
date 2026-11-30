@@ -101,6 +101,13 @@ final class BusinessRulesTest extends KernelTestCase
         $this->book($this->passenger, 0, 2, 1);
     }
 
+    public function testOnNePeutPasReserverUnDepartPasse(): void
+    {
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Ce départ est déjà passé.');
+        $this->book($this->passenger, 0, 2, 1, new \DateTimeImmutable('+5 days'));
+    }
+
     /**
      * Deux réservations simultanées : on simule une autre transaction qui tient déjà
      * le verrou du trajet. Notre réservation doit attendre ce verrou (ici jusqu'au timeout),
