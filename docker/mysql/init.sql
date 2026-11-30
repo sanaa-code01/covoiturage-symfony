@@ -1,0 +1,3 @@
+CREATE DATABASE IF NOT EXISTS covoiturage_test;
+GRANT ALL PRIVILEGES ON covoiturage_test.* TO 'app'@'%';
+FLUSH PRIVILEGES;
