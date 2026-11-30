@@ -17,7 +17,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Données de démonstration : villes marocaines, conducteurs, passagers,
- * trajets avec étapes (passés, à venir, annulé), réservations partielles et avis.
+ * trajets avec étapes (passés, à venir, annulé), réservations partielles et avis
+ * (seuls les passagers notent les conducteurs : décision D4).
  *
  * Tous les comptes ont le mot de passe : password
  */
@@ -105,7 +106,10 @@ class AppFixtures extends Fixture
         ]);
         $this->booking($manager, $t2, $mehdi, 0, 2, 1);
         $this->booking($manager, $t2, $sara, 1, 2, 1);
-        $this->booking($manager, $t2, $ayoub, 0, 1, 1, BookingStatus::CANCELLED_BY_PASSENGER, refundAll: true);
+        // Annulée après le jour de la réservation : remboursement 75 % (décision D5)
+        $late = $this->booking($manager, $t2, $ayoub, 0, 1, 1, BookingStatus::CANCELLED_BY_PASSENGER);
+        $late->setCreatedAt(new \DateTimeImmutable("-2 days"))
+            ->setRefundCents(intdiv($late->getTotalPriceCents() * 75, 100));
 
         // 3. Rabat → Casablanca → Marrakech → Agadir
         $t3 = $this->trip($manager, $karim, $vKarim, 3, $now->modify('+4 days')->setTime(6, 30), [
@@ -161,7 +165,6 @@ class AppFixtures extends Fixture
         $b81 = $this->booking($manager, $t8, $imane, 0, 1, 1, BookingStatus::COMPLETED);
         $b82 = $this->booking($manager, $t8, $omar, 0, 1, 2, BookingStatus::COMPLETED);
         $this->review($manager, $b81, $imane, $salma, 5, 'Conductrice ponctuelle et prudente, je recommande.');
-        $this->review($manager, $b81, $salma, $imane, 5, 'Passagère agréable et à l\'heure.');
         $this->review($manager, $b82, $omar, $salma, 4, 'Bon trajet, petite attente au départ.');
 
         // 9. Marrakech → Casablanca → Rabat, il y a 5 jours
@@ -175,7 +178,6 @@ class AppFixtures extends Fixture
         $b92 = $this->booking($manager, $t9, $khadija, 1, 2, 1, BookingStatus::COMPLETED);
         $this->review($manager, $b91, $mehdi, $karim, 3, 'Conduite un peu rapide sur l\'autoroute.');
         $this->review($manager, $b92, $khadija, $karim, 5, 'Très sympa, voiture propre.');
-        $this->review($manager, $b92, $karim, $khadija, 5, null);
 
         $manager->flush();
     }
