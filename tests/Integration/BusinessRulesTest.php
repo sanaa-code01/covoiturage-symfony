@@ -116,13 +116,31 @@ final class BusinessRulesTest extends KernelTestCase
         $this->book($this->passenger, 0, 2, 0);
     }
 
-        public function testPortionALEnversRefusee(): void
+    public function testPortionALEnversRefusee(): void
     {
         $this->expectException(BusinessRuleException::class);
         $this->expectExceptionMessage('Portion de trajet invalide.');
         $this->book($this->passenger, 2, 0, 1);
     }
 
+
+    public function testUnAutrePassagerNePeutPasAnnulerMaReservation(): void
+    {
+        $booking = $this->book($this->passenger, 0, 2, 1);
+
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Cette réservation ne vous appartient pas.');
+        $this->bookingService->cancelByPassenger($booking, $this->otherPassenger);
+    }
+
+    public function testAnnulationPassagerImpossibleLeJourDuTrajet(): void
+    {
+        $booking = $this->book($this->passenger, 0, 2, 1);
+
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Une réservation ne peut plus être annulée le jour du trajet.');
+        $this->bookingService->cancelByPassenger($booking, $this->passenger, new \DateTimeImmutable('+3 days 07:00'));
+    }
     /**
      * Deux réservations simultanées : on simule une autre transaction qui tient déjà
      * le verrou du trajet. Notre réservation doit attendre ce verrou (ici jusqu'au timeout),
