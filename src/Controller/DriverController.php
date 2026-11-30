@@ -6,12 +6,16 @@ use App\Entity\Trip;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Exception\BusinessRuleException;
+use App\Exception\RoutingUnavailableException;
 use App\Repository\CityRepository;
 use App\Repository\TripRepository;
 use App\Repository\VehicleRepository;
+use App\Service\CityLocator;
+use App\Service\PriceSuggester;
 use App\Service\TripService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,7 +40,7 @@ final class DriverController extends AbstractController
     }
 
     #[Route('/trajets/nouveau', name: 'app_driver_trip_new')]
-    public function newTrip(Request $request, CityRepository $cities, VehicleRepository $vehicles, TripService $tripService): Response
+    public function newTrip(Request $request, CityRepository $cities, VehicleRepository $vehicles, TripService $tripService, CityLocator $locator, EntityManagerInterface $em): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -77,6 +81,19 @@ final class DriverController extends AbstractController
                 );
                 $this->addFlash('success', 'Trajet publié !');
 
+                // Niveau 4 : on enregistre la distance routière réelle de chaque tronçon (OSRM).
+                // Si le service est indisponible, le trajet reste publié sans distance.
+                try {
+                    $stopsList = $trip->getStops()->getValues();
+                    $route = $locator->routeBetween(array_map(fn ($stop) => $stop->getCity(), $stopsList));
+                    foreach ($route['legsKm'] as $i => $km) {
+                        $stopsList[$i]->setDistanceKmToNext($km);
+                    }
+                    $em->flush();
+                } catch (RoutingUnavailableException) {
+                    $this->addFlash('info', 'Distances routières indisponibles pour le moment.');
+                }
+
                 return $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
             } catch (BusinessRuleException $e) {
                 $this->addFlash('danger', $e->getMessage());
@@ -88,6 +105,49 @@ final class DriverController extends AbstractController
             'vehicles' => $user->getVehicles(),
             'submitted' => $submitted,
             'form' => $request->request->all(),
+        ]);
+    }
+
+    /**
+     * Niveau 4 : prix suggérés pour les étapes choisies dans le formulaire.
+     * Appelé en JavaScript depuis la page « Publier un trajet ».
+     * Exemple : /conducteur/itineraire?cities[]=1&cities[]=5&cities[]=7
+     */
+    #[Route('/itineraire', name: 'app_driver_route_preview', methods: ['GET'])]
+    public function routePreview(Request $request, CityRepository $cityRepository, CityLocator $locator): JsonResponse
+    {
+        $cities = [];
+        foreach ($request->query->all('cities') as $id) {
+            $city = $cityRepository->find((int) $id);
+            if (null === $city) {
+                return $this->json(['error' => 'Ville inconnue.'], Response::HTTP_BAD_REQUEST);
+            }
+            $cities[] = $city;
+        }
+        if (count($cities) < 2) {
+            return $this->json(['error' => 'Choisissez au moins deux étapes.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $route = $locator->routeBetween($cities);
+        } catch (RoutingUnavailableException $e) {
+            return $this->json(['error' => $e->getMessage()], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        $legs = [];
+        foreach ($route['legsKm'] as $i => $km) {
+            $legs[] = [
+                'from' => $cities[$i]->getName(),
+                'to' => $cities[$i + 1]->getName(),
+                'km' => $km,
+                'suggestedPrice' => PriceSuggester::suggestCents($km) / 100,
+            ];
+        }
+
+        return $this->json([
+            'legs' => $legs,
+            'totalKm' => $route['totalKm'],
+            'ratePerKm' => PriceSuggester::RATE_CENTS_PER_KM / 100,
         ]);
     }
 

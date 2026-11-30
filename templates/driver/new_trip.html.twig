@@ -35,7 +35,7 @@
                 <tr>
                     <td>{{ i == 0 ? 'Départ' : i + 1 }}</td>
                     <td>
-                        <select class="form-select" name="stops[{{ i }}][city]" {{ i < 2 ? 'required' }}>
+                        <select class="form-select js-city" name="stops[{{ i }}][city]" {{ i < 2 ? 'required' }}>
                             <option value="">—</option>
                             {% for city in cities %}
                                 <option value="{{ city.id }}" {{ (row.city ?? '') == city.id ? 'selected' }}>{{ city.name }}</option>
@@ -43,11 +43,19 @@
                         </select>
                     </td>
                     <td><input class="form-control" type="datetime-local" name="stops[{{ i }}][departureAt]" value="{{ row.departureAt ?? '' }}" {{ i < 2 ? 'required' }}></td>
-                    <td><input class="form-control" type="number" step="1" min="0" name="stops[{{ i }}][price]" value="{{ row.price ?? '' }}" placeholder="ex. 75"></td>
+                    <td>
+                        <input class="form-control js-price" type="number" step="1" min="0" name="stops[{{ i }}][price]" value="{{ row.price ?? '' }}" placeholder="ex. 75">
+                        <div class="small text-muted js-km"></div>
+                    </td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
+
+        <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+            <button type="button" class="btn btn-outline-success" id="suggest-prices">📍 Suggérer les prix selon la distance réelle</button>
+            <span class="small text-muted" id="suggest-status">Distance calculée par OpenStreetMap (OSRM) · 0,30 DH par km et par passager. Vous restez libre de modifier les prix.</span>
+        </div>
 
         <div class="mb-3">
             <label class="form-label" for="comment">Commentaire (facultatif)</label>
@@ -57,4 +65,39 @@
         <button class="btn btn-success">Publier</button>
     </div>
 </form>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+// Niveau 4 : récupère la distance routière de chaque tronçon et propose un prix.
+document.getElementById('suggest-prices').addEventListener('click', async () => {
+    const status = document.getElementById('suggest-status');
+    const rows = [...document.querySelectorAll('tbody tr')].filter(row => row.querySelector('.js-city').value !== '');
+    if (rows.length < 2) {
+        status.textContent = 'Choisissez au moins une ville de départ et une ville d\'arrivée.';
+        return;
+    }
+
+    const params = new URLSearchParams();
+    rows.forEach(row => params.append('cities[]', row.querySelector('.js-city').value));
+    status.textContent = 'Calcul de l\'itinéraire…';
+
+    try {
+        const response = await fetch('{{ path('app_driver_route_preview') }}?' + params);
+        const data = await response.json();
+        if (!response.ok) {
+            status.textContent = data.error ?? 'Service indisponible, saisissez les prix à la main.';
+            return;
+        }
+        document.querySelectorAll('.js-km').forEach(el => el.textContent = '');
+        data.legs.forEach((leg, i) => {
+            rows[i].querySelector('.js-price').value = leg.suggestedPrice;
+            rows[i].querySelector('.js-km').textContent = `${leg.km} km vers ${leg.to}`;
+        });
+        status.textContent = `Itinéraire de ${data.totalKm} km : prix suggérés remplis (${data.ratePerKm.toFixed(2).replace('.', ',')} DH/km).`;
+    } catch (e) {
+        status.textContent = 'Service indisponible, saisissez les prix à la main.';
+    }
+});
+</script>
 {% endblock %}

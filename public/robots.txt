@@ -1,0 +1,10 @@
+# Pages privées ou sans intérêt pour les moteurs de recherche
+User-agent: *
+Disallow: /admin
+Disallow: /conducteur
+Disallow: /mes-reservations
+Disallow: /reservation
+Disallow: /connexion
+Disallow: /inscription
+
+Sitemap: http://localhost:8080/sitemap.xml

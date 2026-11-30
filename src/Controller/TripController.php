@@ -5,12 +5,15 @@ namespace App\Controller;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Exception\BusinessRuleException;
+use App\Exception\RoutingUnavailableException;
 use App\Repository\BookingRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\TripStopRepository;
 use App\Service\BookingService;
+use App\Service\CityLocator;
 use App\Service\SeatMap;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,6 +44,35 @@ final class TripController extends AbstractController
             // Pré-sélection de la portion venant de la recherche
             'selectedFrom' => $request->query->getInt('from'),
             'selectedTo' => $request->query->getInt('to'),
+        ]);
+    }
+
+    /**
+     * Niveau 4 : données de la carte (étapes + tracé routier OSRM), chargées en JavaScript
+     * pour ne pas ralentir l'affichage de la page si le service est lent.
+     */
+    #[Route('/trajet/{id}/itineraire', name: 'app_trip_route', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function route(Trip $trip, CityLocator $locator): JsonResponse
+    {
+        $cities = array_map(fn ($stop) => $stop->getCity(), $trip->getStops()->getValues());
+
+        $geometry = null;
+        $error = null;
+        try {
+            $geometry = $locator->routeBetween($cities)['geometry'];
+        } catch (RoutingUnavailableException $e) {
+            $error = $e->getMessage(); // la carte affichera des lignes droites entre les étapes
+        }
+
+        return $this->json([
+            'stops' => array_values(array_filter(array_map(fn ($stop) => $stop->getCity()->hasCoordinates() ? [
+                'name' => $stop->getCity()->getName(),
+                'time' => $stop->getDepartureAt()->format('H:i'),
+                'lat' => $stop->getCity()->getLatitude(),
+                'lon' => $stop->getCity()->getLongitude(),
+            ] : null, $trip->getStops()->getValues()))),
+            'geometry' => $geometry,
+            'error' => $error,
         ]);
     }
 
