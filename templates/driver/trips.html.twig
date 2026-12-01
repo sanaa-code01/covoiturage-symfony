@@ -16,9 +16,9 @@
             <div class="d-flex justify-content-between flex-wrap gap-2">
                 <div>
                     <a class="fs-5 fw-semibold" href="{{ path('app_trip_show', {id: trip.id}) }}">{{ trip }}</a>
-                    <div class="text-muted">
-                        {{ trip.departureAt|date('d/m/Y H:i') }} ·
-                        {% for stop in trip.stops %}{{ stop.city.name }}{% if not loop.last %} → {% endif %}{% endfor %}
+                    <div class="text-muted meta">
+                        <span>{{ trip.departureAt|date('d/m/Y H:i') }}</span>
+                        <span>{% for stop in trip.stops %}{{ stop.city.name }}{% if not loop.last %} → {% endif %}{% endfor %}</span>
                     </div>
                 </div>
                 <span class="badge align-self-start {{ status == 'published' ? 'text-bg-success' : (status == 'completed' ? 'text-bg-primary' : 'text-bg-secondary') }}">{{ trip.status.label }}</span>
@@ -33,7 +33,7 @@
                     <tbody>
                     {% for booking in activeBookings %}
                         <tr>
-                            <td>{{ booking.passenger.fullName }}{% if booking.passenger.phone %} · {{ booking.passenger.phone }}{% endif %}</td>
+                            <td>{{ booking.passenger.fullName }}{% if booking.passenger.phone %}<div class="text-muted">{{ booking.passenger.phone }}</div>{% endif %}</td>
                             <td>{{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}</td>
                             <td>{{ booking.seats }}</td>
                             <td>{{ booking.totalPriceCents|mad }}</td>

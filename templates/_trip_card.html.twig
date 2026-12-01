@@ -23,7 +23,7 @@
             </div>
             <div class="text-end">
                 <div class="trip-price">{{ price|mad }}</div>
-                <div class="small text-muted">par place</div>
+                <div class="small text-muted mt-1">par place</div>
             </div>
         </div>
 
@@ -33,12 +33,12 @@
             <div class="d-flex align-items-center gap-2">
                 <span class="avatar">{{ trip.driver.firstName|first }}{{ trip.driver.lastName|first }}</span>
                 <span class="fw-semibold">{{ trip.driver.firstName }}</span>
-                <span class="text-muted">· {{ trip.vehicle.brand }} {{ trip.vehicle.model }}</span>
+                <span class="text-muted">{{ trip.vehicle.brand }} {{ trip.vehicle.model }}</span>
             </div>
-            <div class="text-muted">
-                {{ from.departureAt|date('d/m/Y') }}
+            <div class="text-muted meta">
+                <span>{{ from.departureAt|date('d/m/Y') }}</span>
                 {% if trip.stops|length > 2 %}
-                    · via {% for stop in trip.stops|slice(1, trip.stops|length - 2) %}{{ stop.city.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    <span>via {% for stop in trip.stops|slice(1, trip.stops|length - 2) %}{{ stop.city.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
                 {% endif %}
             </div>
         </div>

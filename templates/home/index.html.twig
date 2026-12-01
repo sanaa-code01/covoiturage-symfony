@@ -10,7 +10,7 @@
             <div class="row g-2">
                 <div class="col-md-4">
                     <select class="form-select" name="from" aria-label="Départ" required>
-                        <option value="">📍 Départ</option>
+                        <option value="">Ville de départ</option>
                         {% for city in cities %}
                             <option value="{{ city.id }}" {{ search.from == city.id ? 'selected' }}>{{ city.name }}</option>
                         {% endfor %}
@@ -18,7 +18,7 @@
                 </div>
                 <div class="col-md-4">
                     <select class="form-select" name="to" aria-label="Arrivée" required>
-                        <option value="">🏁 Arrivée</option>
+                        <option value="">Ville d'arrivée</option>
                         {% for city in cities %}
                             <option value="{{ city.id }}" {{ search.to == city.id ? 'selected' }}>{{ city.name }}</option>
                         {% endfor %}
@@ -45,7 +45,6 @@
                 {% include '_trip_card.html.twig' with {trip: result.trip, from: result.from, to: result.to} only %}
             {% else %}
                 <div class="card"><div class="card-body p-4 text-center">
-                    <div class="fs-1">🔍</div>
                     <p class="mb-0 text-muted">Aucun trajet ce jour-là. Essayez une autre date.</p>
                 </div></div>
             {% endfor %}
@@ -63,19 +62,22 @@
 {% if results is null %}
 <div class="row g-4 mt-4 features">
     <div class="col-md-4">
-        <div class="feature-icon mb-2">🛣️</div>
-        <h3 class="h6">Réservez une portion</h3>
-        <p class="text-muted small mb-0">Montez ou descendez à une étape : vous ne payez que les tronçons parcourus.</p>
+        <div class="feature">
+            <h3 class="h6 mb-2">Réservez une portion</h3>
+            <p class="text-muted small mb-0">Montez ou descendez à une étape : vous ne payez que les tronçons parcourus.</p>
+        </div>
     </div>
     <div class="col-md-4">
-        <div class="feature-icon mb-2">🔒</div>
-        <h3 class="h6">Jamais de surréservation</h3>
-        <p class="text-muted small mb-0">Les places sont comptées tronçon par tronçon, même quand deux personnes réservent en même temps.</p>
+        <div class="feature">
+            <h3 class="h6 mb-2">Jamais de surréservation</h3>
+            <p class="text-muted small mb-0">Les places sont comptées tronçon par tronçon, même quand deux personnes réservent en même temps.</p>
+        </div>
     </div>
     <div class="col-md-4">
-        <div class="feature-icon mb-2">⭐</div>
-        <h3 class="h6">Des avis vérifiés</h3>
-        <p class="text-muted small mb-0">Seuls les passagers ayant réellement voyagé peuvent noter un conducteur.</p>
+        <div class="feature">
+            <h3 class="h6 mb-2">Des avis vérifiés</h3>
+            <p class="text-muted small mb-0">Seuls les passagers ayant réellement voyagé peuvent noter un conducteur.</p>
+        </div>
     </div>
 </div>
 {% endif %}

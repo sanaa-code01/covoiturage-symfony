@@ -10,8 +10,8 @@
         {% for vehicle in vehicles %}
             <div class="card mb-2 shadow-sm">
                 <div class="card-body py-2">
-                    <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong>{% if vehicle.color %} · {{ vehicle.color }}{% endif %}
-                    <div class="small text-muted">{{ vehicle.plate }} · {{ vehicle.seats }} places passagers</div>
+                    <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong>{% if vehicle.color %}, {{ vehicle.color|lower }}{% endif %}
+                    <div class="small text-muted meta"><span>{{ vehicle.plate }}</span><span>{{ vehicle.seats }} places passagers</span></div>
                 </div>
             </div>
         {% else %}

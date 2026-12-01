@@ -14,8 +14,10 @@
                     <a class="fs-5 fw-semibold" href="{{ path('app_trip_show', {id: booking.trip.id}) }}">
                         {{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}
                     </a>
-                    <div class="text-muted">
-                        {{ booking.fromStop.departureAt|date('d/m/Y H:i') }} · {{ booking.seats }} place(s) · {{ booking.totalPriceCents|mad }}
+                    <div class="text-muted meta">
+                        <span>{{ booking.fromStop.departureAt|date('d/m/Y H:i') }}</span>
+                        <span>{{ booking.seats }} place(s)</span>
+                        <span>{{ booking.totalPriceCents|mad }}</span>
                     </div>
                     <div class="small">Conducteur : <a href="{{ path('app_profile', {id: booking.trip.driver.id}) }}">{{ booking.trip.driver.fullName }}</a></div>
                 </div>

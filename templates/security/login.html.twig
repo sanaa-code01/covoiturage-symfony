@@ -6,7 +6,6 @@
 <div class="auth-wrapper">
     <div class="card auth-card">
         <div class="card-body p-4 p-md-5">
-            <div class="auth-icon">🚗</div>
             <h1 class="h4 text-center mb-1">Bon retour !</h1>
             <p class="text-center text-muted mb-4">Connectez-vous pour réserver ou publier un trajet.</p>
 
@@ -30,9 +29,12 @@
             <p class="text-center mt-3 mb-3 small">Pas encore de compte ? <a href="{{ path('app_register') }}" class="fw-semibold">Inscrivez-vous</a></p>
 
             <div class="demo-accounts">
-                <strong>Comptes de démonstration</strong> (mot de passe <code>password</code>)<br>
-                Passagère : <code>imane@demo.ma</code> · Conducteur : <code>youssef@demo.ma</code><br>
-                Administrateur : <code>admin@covoiturage.ma</code>
+                <strong>Comptes de démonstration</strong>, mot de passe <code>password</code>
+                <ul class="list-unstyled mb-0 mt-1">
+                    <li>Passagère : <code>imane@demo.ma</code></li>
+                    <li>Conducteur : <code>youssef@demo.ma</code></li>
+                    <li>Administrateur : <code>admin@covoiturage.ma</code></li>
+                </ul>
             </div>
         </div>
     </div>

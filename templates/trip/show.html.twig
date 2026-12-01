@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Covoiturage {{ trip }} le {{ trip.departureAt|date('d/m/Y') }} · Covoiturage Maroc{% endblock %}
+{% block title %}Covoiturage {{ trip }} le {{ trip.departureAt|date('d/m/Y') }} — Covoiturage Maroc{% endblock %}
 
 {% block meta_description %}Covoiturage {% for stop in trip.stops %}{{ stop.city.name }}{% if not loop.last %} → {% endif %}{% endfor %}, départ le {{ trip.departureAt|date('d/m/Y à H:i') }} avec {{ trip.driver.firstName }}. Réservez tout ou partie du trajet, à prix partagé.{% endblock %}
 
@@ -21,11 +21,11 @@
                 <ul class="stop-line ps-3">
                     {% for stop in trip.stops %}
                         <li>
-                            <strong>{{ stop.departureAt|date('H:i') }}</strong> · {{ stop.city.name }}
+                            <strong>{{ stop.departureAt|date('H:i') }}</strong> {{ stop.city.name }}
                             {% if not loop.last %}
-                                <div class="small text-muted">
-                                    {{ stop.priceToNextCents|mad }} / place
-                                    {% if stop.distanceKmToNext %} · {{ stop.distanceKmToNext|round }} km{% endif %}
+                                <div class="small text-muted meta">
+                                    <span>{{ stop.priceToNextCents|mad }} par place</span>
+                                    {% if stop.distanceKmToNext %}<span>{{ stop.distanceKmToNext|round }} km</span>{% endif %}
                                 </div>
                             {% endif %}
                         </li>
@@ -49,8 +49,8 @@
                 </table>
 
                 <h2 class="h6 mt-4">Itinéraire</h2>
-                <div id="trip-map" style="height: 320px; border-radius: .75rem;" class="mb-1 bg-light"></div>
-                <p class="small text-muted" id="map-note">© contributeurs OpenStreetMap · itinéraire OSRM</p>
+                <div id="trip-map" class="trip-map mb-1"></div>
+                <p class="small text-muted" id="map-note">© contributeurs OpenStreetMap, itinéraire OSRM</p>
 
                 {% if trip.comment %}<p class="fst-italic">« {{ trip.comment }} »</p>{% endif %}
                 <p class="mb-0 small text-muted">Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}</p>
@@ -137,9 +137,9 @@
         return;
     }
 
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#0b8a8f';
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || 'blue';
     data.stops.forEach(stop => L.circleMarker([stop.lat, stop.lon], { radius: 7, color, fillColor: '#fff', fillOpacity: 1, weight: 3 })
-        .addTo(map).bindPopup(`<strong>${stop.time}</strong> · ${stop.name}`));
+        .addTo(map).bindPopup(`<strong>${stop.time}</strong> ${stop.name}`));
 
     // Tracé routier réel ; à défaut (service indisponible), lignes droites entre les étapes
     const line = data.geometry ?? data.stops.map(stop => [stop.lat, stop.lon]);
