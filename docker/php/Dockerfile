@@ -10,6 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends git unzip libic
 # www-data gets the same id as the WSL user, so generated files stay editable
 RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} www-data
 
+# Horaires en heure du Maroc (voir DECISIONS.md, Hypothèses)
+RUN echo "date.timezone=Africa/Casablanca" > /usr/local/etc/php/conf.d/timezone.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_HOME=/tmp/composer
 

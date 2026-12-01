@@ -120,3 +120,84 @@ grâce aux autres applications de covoiturage.
 
 **Ce que j'ai corrigé moi-même :** après le nouveau design, le menu se coupait sur deux lignes
 (« Publier un / trajet »). J'ai ajouté une règle CSS (`white-space: nowrap`) pour le garder sur une seule ligne.
+
+---
+
+## D9 — 2026-11-30 — Les API externes de cartographie
+
+**Mon besoin :** proposer au conducteur un prix basé sur la distance routière réelle (niveau 4) et afficher le trajet sur une carte.
+
+**Options que j'ai envisagées :**
+- Google Maps : très complet, mais il demande une clé API et une carte bancaire, et devient payant au-delà d'un quota.
+- OpenStreetMap : Nominatim (ville → coordonnées GPS) et OSRM (distance routière et tracé), gratuits et sans clé.
+
+**Ma décision :** j'ai choisi OpenStreetMap (Nominatim + OSRM), avec la bibliothèque Leaflet pour la carte.
+
+**Comment je respecte leurs conditions d'utilisation :**
+- chaque requête envoie un User-Agent qui identifie mon application (Nominatim l'exige) ;
+- je garde les réponses en cache 30 jours : une ville n'est géocodée qu'une seule fois, puis ses coordonnées restent en base ;
+- je n'envoie pas plus d'une requête par seconde à Nominatim ;
+- je n'appelle jamais les API en masse : seulement quand le conducteur clique sur « Suggérer les prix » ou ouvre une carte ;
+- j'affiche l'attribution « © contributeurs OpenStreetMap » sous la carte.
+
+**Si le service ne répond pas :** j'ai voulu que l'application continue de fonctionner. Le conducteur saisit ses prix à la main,
+et la carte relie les étapes par des lignes droites.
+
+**En production :** le serveur OSRM public est fait pour un usage léger ; avec beaucoup d'utilisateurs, j'hébergerais ma propre instance.
+
+---
+
+## D10 — 2026-11-30 — Empêcher la surréservation lors de réservations simultanées
+
+**Le problème :** deux passagers réservent la dernière place au même moment. Sans protection, les deux lisent
+« 1 place libre » et les deux réservations sont acceptées.
+
+**Options que j'ai comparées :**
+- un compteur de places dans la table des trajets : il en faudrait un par tronçon, et il risque de ne plus correspondre aux réservations ;
+- un verrou optimiste (numéro de version) : la deuxième réservation échoue et le passager doit recommencer ;
+- un verrou pessimiste : la deuxième réservation attend la fin de la première, puis recompte les places.
+
+**Ma décision :** j'ai retenu le verrou pessimiste. La réservation se fait dans une transaction qui verrouille la ligne
+du trajet (`SELECT … FOR UPDATE`), recompte les places libres à partir des réservations, puis enregistre.
+C'est une solution proposée par l'IA : je l'ai comprise, puis vérifiée avec un test automatisé qui montre qu'une réservation
+attend bien le verrou tenu par une autre transaction.
+
+**Pourquoi :** les places sont toujours calculées à partir des réservations réelles, sans compteur à maintenir,
+et l'attente ne dure que quelques millisecondes. L'annulation par le conducteur prend le même verrou.
+
+---
+
+## D11 — 2026-11-30 — Les montants en centimes
+
+**Ma décision :** j'enregistre tous les montants (prix des tronçons, prix des réservations, remboursements) en nombres entiers
+de centimes de dirham : 147,00 DH devient `14700`. C'est une proposition de l'IA que j'ai validée.
+
+**Pourquoi :** les nombres à virgule ne représentent pas exactement certaines valeurs (0,1 + 0,2 ≠ 0,3),
+ce qui crée des erreurs d'arrondi sur les sommes et les pourcentages de remboursement. Avec des entiers, mes calculs sont exacts.
+Je convertis en « 147,00 DH » seulement à l'affichage.
+
+---
+
+## D12 — 2026-11-30 — Un seul type de compte
+
+**Options que j'ai envisagées :** deux types de comptes (conducteur et passager), ou un seul compte pour tout le monde.
+
+**Ma décision :** un seul compte. Une personne devient conductrice dès qu'elle ajoute un véhicule,
+et passagère quand elle réserve. Le rôle administrateur (`ROLE_ADMIN`) donne accès au back-office.
+
+**Pourquoi :** en covoiturage, la même personne conduit parfois et voyage parfois comme passagère.
+Avec deux comptes, elle devrait se déconnecter, gérer deux profils et deux réputations.
+
+---
+
+## Mes hypothèses
+
+Points que l'énoncé ne précise pas, sur lesquels j'ai fait une hypothèse :
+
+- **Paiement simulé** : il n'y a pas de vrai paiement. Je considère la réservation payée immédiatement,
+  et j'enregistre les remboursements (montant et date) sans transfert réel.
+- **Trajet effectué** : un trajet est effectué quand l'heure de sa dernière étape est passée. Le conducteur peut le marquer
+  lui-même, ou la commande `app:trips:complete` le fait (à lancer régulièrement en production). C'est ce qui ouvre le dépôt d'avis.
+- **Heure** : tous les horaires sont en heure du Maroc (fuseau `Africa/Casablanca`).
+- **Prix d'un tronçon** : il est par place ; deux places coûtent deux fois le prix.
+- **Étapes** : un trajet a au plus 5 étapes, et une même ville ne peut pas y apparaître deux fois.
