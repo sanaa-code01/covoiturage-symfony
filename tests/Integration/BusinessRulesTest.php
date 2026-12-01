@@ -133,6 +133,13 @@ final class BusinessRulesTest extends KernelTestCase
         $this->bookingService->cancelByPassenger($booking, $this->otherPassenger);
     }
 
+    public function testLeConducteurNePeutPasAnnulerUnTrajetParti(): void
+    {
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Le trajet est déjà parti.');
+        $this->tripService->cancelByDriver($this->trip, $this->driver, new \DateTimeImmutable('+4 days'));
+    }
+
     public function testAnnulationPassagerImpossibleLeJourDuTrajet(): void
     {
         $booking = $this->book($this->passenger, 0, 2, 1);
@@ -233,6 +240,23 @@ final class BusinessRulesTest extends KernelTestCase
         $this->reviewService->leaveReview($booking, $this->driver, 5, null);
     }
 
+    public function testUneNoteHorsDeUnACinqEstRefusee(): void
+    {
+        $booking = $this->completedBooking();
+
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('La note doit être comprise entre 1 et 5.');
+        $this->reviewService->leaveReview($booking, $this->passenger, 6, null);
+    }
+
+    public function testAvisRefuseApresQuatorzeJours(): void
+    {
+        $booking = $this->completedBooking();
+
+        $this->expectException(BusinessRuleException::class);
+        $this->expectExceptionMessage('Le délai de 14 jours pour laisser un avis est dépassé.');
+        $this->reviewService->leaveReview($booking, $this->passenger, 5, null, new \DateTimeImmutable('+25 days'));
+    }
     // --- Outils -------------------------------------------------------------
 
     private function book(User $passenger, int $from, int $to, int $seats, ?\DateTimeImmutable $now = null): Booking
