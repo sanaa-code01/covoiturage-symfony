@@ -201,3 +201,17 @@ Points que l'énoncé ne précise pas, sur lesquels j'ai fait une hypothèse :
 - **Heure** : tous les horaires sont en heure du Maroc (fuseau `Africa/Casablanca`).
 - **Prix d'un tronçon** : il est par place ; deux places coûtent deux fois le prix.
 - **Étapes** : un trajet a au plus 5 étapes, et une même ville ne peut pas y apparaître deux fois.
+
+## D13 — Refonte visuelle : thème Furrow, vraie carte et accent bleu
+
+**Contexte.** L'interface de départ (Bootstrap par défaut) était correcte mais banale. Je voulais une identité visuelle qui donne envie d'utiliser l'application.
+
+**Décision.**
+- J'ai essayé trois thèmes du kit Hallmark (Wayfind, Solstice, Furrow) et j'ai choisi **Furrow** : chaleureux, lisible, avec des boutons qui ressemblent à de vraies touches.
+- J'ai demandé une **vraie carte OpenStreetMap** en fond de l'accueil plutôt qu'une carte dessinée : chaque trajet est tracé sur la route réelle (OSRM, déjà utilisé au niveau 4), et un clic sur une ville remplit le départ puis l'arrivée.
+- J'ai demandé un **océan bleu clair**, puis de remplacer l'orange par un **bleu océan** dans toute l'application, pour que le site et la carte forment un ensemble.
+- J'ai remplacé les « billets » des réservations par un **historique de commandes** (à venir / historique), plus proche de ce qu'un passager attend.
+
+**Ce que j'ai écarté.** Une photo du véhicule (upload, stockage, plaques d'immatriculation = données personnelles) et une version anglaise (le public visé est marocain et francophone) : ce sont des pistes d'amélioration, pas des priorités pour la livraison.
+
+**Mise en œuvre.** J'ai pris les décisions et validé chaque version à l'écran ; le code CSS et JavaScript a été écrit avec Claude.
