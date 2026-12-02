@@ -13,21 +13,56 @@ Docker (PHP-FPM, Nginx, MySQL). API externes : Nominatim et OSRM (OpenStreetMap)
 
 ## Aperçu
 
-| Accueil : carte réelle et trajets sur la route | Réserver une portion, prix en direct |
-|---|---|
-| ![Accueil](docs/captures/apercu-accueil.png) | ![Page d'un trajet](docs/captures/apercu-trajet.png) |
-| **Mes réservations : à venir et historique** | **Back-office : tableau de bord** |
-| ![Mes réservations](docs/captures/apercu-reservations.png) | ![Tableau de bord](docs/captures/apercu-admin.png) |
+<table>
+<tr>
+<th>Accueil : carte réelle, trajets sur la route</th><th>Réserver une portion, prix en direct</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/accueil.png" alt="Accueil" height="520"></td>
+<td align="center"><img src="docs/captures/trajet.png" alt="Page d'un trajet" height="520"></td>
+</tr>
+<tr>
+<th>Mes réservations : à venir et historique</th><th>Back-office : tableau de bord</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/mes-reservations.png" alt="Mes réservations" height="360"></td>
+<td align="center"><img src="docs/captures/admin-dashboard.png" alt="Tableau de bord" height="360"></td>
+</tr>
+</table>
 
 <details>
 <summary>Toutes les captures</summary>
 
-| | |
-|---|---|
-| **Publier un trajet (prix suggéré)** ![Publier](docs/captures/publier.png) | **Mes trajets (passagers par tronçon)** ![Mes trajets](docs/captures/mes-trajets.png) |
-| **Profil d'un conducteur** ![Profil](docs/captures/profil-conducteur.png) | **Mes véhicules** ![Véhicules](docs/captures/vehicules.png) |
-| **Connexion** ![Connexion](docs/captures/connexion.png) | **Inscription** ![Inscription](docs/captures/inscription.png) |
-| **Back-office : trajets** ![Trajets](docs/captures/admin-trajets.png) | **Back-office : réservations** ![Réservations](docs/captures/admin-reservations.png) |
+<table>
+<tr>
+<th>Publier un trajet (prix suggéré)</th><th>Mes trajets (passagers par tronçon)</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/publier.png" alt="Publier un trajet" height="420"></td>
+<td align="center"><img src="docs/captures/mes-trajets.png" alt="Mes trajets" height="420"></td>
+</tr>
+<tr>
+<th>Profil d'un conducteur</th><th>Mes véhicules</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/profil-conducteur.png" alt="Profil" height="270"></td>
+<td align="center"><img src="docs/captures/vehicules.png" alt="Véhicules" height="270"></td>
+</tr>
+<tr>
+<th>Connexion</th><th>Inscription</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/connexion.png" alt="Connexion" height="330"></td>
+<td align="center"><img src="docs/captures/inscription.png" alt="Inscription" height="330"></td>
+</tr>
+<tr>
+<th>Back-office : trajets</th><th>Back-office : réservations</th>
+</tr>
+<tr>
+<td align="center"><img src="docs/captures/admin-trajets.png" alt="Trajets" height="260"></td>
+<td align="center"><img src="docs/captures/admin-reservations.png" alt="Réservations" height="260"></td>
+</tr>
+</table>
 
 </details>
 
