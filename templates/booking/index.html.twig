@@ -1,64 +1,116 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes réservations{% endblock %}
+{% block title %}Mes réservations — Covoiturage Maroc{% endblock %}
 
-{% block body %}
-<h1 class="h3 mb-3">Mes réservations</h1>
+{# À venir : les réservations confirmées, de la plus proche à la plus lointaine.
+   Historique : effectuées et annulées, de la plus récente à la plus ancienne. #}
 
-{% for booking in bookings %}
+{% block hero %}
+    {% set upcoming = bookings|filter(b => b.status.value == 'confirmed')|sort((a, b) => a.fromStop.departureAt <=> b.fromStop.departureAt) %}
+    {% set history = bookings|filter(b => b.status.value != 'confirmed')|sort((a, b) => b.fromStop.departureAt <=> a.fromStop.departureAt) %}
+    {% include '_page_head.html.twig' with {
+        kicker: 'Espace passager',
+        title: 'Mes réservations',
+        lead: upcoming|length ~ ' à venir, ' ~ history|length ~ ' dans l\'historique.',
+        seed: 4.2,
+    } only %}
+{% endblock %}
+
+{% macro row(booking, refunds, reviewed) %}
     {% set status = booking.status.value %}
-    <div class="card mb-3 shadow-sm">
-        <div class="card-body">
-            <div class="d-flex justify-content-between flex-wrap gap-2">
-                <div>
-                    <a class="fs-5 fw-semibold" href="{{ path('app_trip_show', {id: booking.trip.id}) }}">
-                        {{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}
-                    </a>
-                    <div class="text-muted meta">
-                        <span>{{ booking.fromStop.departureAt|date('d/m/Y H:i') }}</span>
-                        <span>{{ booking.seats }} place(s)</span>
-                        <span>{{ booking.totalPriceCents|mad }}</span>
-                    </div>
-                    <div class="small">Conducteur : <a href="{{ path('app_profile', {id: booking.trip.driver.id}) }}">{{ booking.trip.driver.fullName }}</a></div>
-                </div>
-                <div class="text-end">
-                    <span class="badge {{ status == 'confirmed' ? 'text-bg-success' : (status == 'completed' ? 'text-bg-primary' : 'text-bg-secondary') }}">{{ booking.status.label }}</span>
-                    {% if booking.refundCents is not null %}
-                        <div class="small text-muted mt-1">Remboursé : {{ booking.refundCents|mad }}</div>
-                    {% endif %}
-                </div>
-            </div>
+    <li class="order-row order-row--{{ status }}">
+        <div class="order-date">
+            <span class="order-day">{{ booking.fromStop.departureAt|date('d') }}</span>
+            <span class="order-month">{{ booking.fromStop.departureAt|date('m/Y') }}</span>
+        </div>
 
+        <div class="order-route">
+            <a class="order-title" href="{{ path('app_trip_show', {id: booking.trip.id}) }}">{{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}</a>
+            <span class="order-meta">
+                <span class="num">{{ booking.fromStop.departureAt|date('H:i') }} – {{ booking.toStop.departureAt|date('H:i') }}</span>
+                <span>{{ booking.seats }} place{{ booking.seats > 1 ? 's' }}</span>
+                <span>avec <a href="{{ path('app_profile', {id: booking.trip.driver.id}) }}">{{ booking.trip.driver.firstName }}</a></span>
+            </span>
+        </div>
+
+        <div class="order-amount">
+            <span class="order-price">{{ booking.totalPriceCents|mad }}</span>
+            {% if booking.refundCents is not null %}<span class="order-refund">remboursé {{ booking.refundCents|mad }}</span>{% endif %}
+        </div>
+
+        <div class="order-status">
+            <span class="status-chip status-chip--{{ status }}">{{ booking.status.label }}</span>
+        </div>
+
+        <div class="order-actions">
             {% if refunds[booking.id] is defined %}
-                <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}" class="mt-2"
+                <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}"
                       onsubmit="return confirm('Annuler cette réservation ? Remboursement : {{ refunds[booking.id]|mad }}');">
                     <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ booking.id) }}">
-                    <button class="btn btn-sm btn-outline-danger">Annuler (remboursement {{ refunds[booking.id]|mad }})</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
                 </form>
+                <span class="order-note">remboursement {{ refunds[booking.id]|mad }}</span>
             {% elseif status == 'confirmed' %}
-                <p class="small text-muted mt-2 mb-0">Annulation impossible le jour du trajet.</p>
-            {% endif %}
-
-            {% if status == 'completed' and booking.id not in reviewed %}
-                <form method="post" action="{{ path('app_booking_review', {id: booking.id}) }}" class="row g-2 mt-2 align-items-end">
-                    <input type="hidden" name="_token" value="{{ csrf_token('review' ~ booking.id) }}">
-                    <div class="col-auto">
-                        <label class="form-label small" for="rating-{{ booking.id }}">Votre note</label>
-                        <select class="form-select form-select-sm" id="rating-{{ booking.id }}" name="rating">
-                            {% for i in 5..1 %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}
-                        </select>
-                    </div>
-                    <div class="col">
-                        <input class="form-control form-control-sm" name="comment" maxlength="1000" placeholder="Un commentaire sur le trajet (facultatif)">
-                    </div>
-                    <div class="col-auto"><button class="btn btn-sm btn-primary">Noter le conducteur</button></div>
-                </form>
+                <span class="order-note">Annulation impossible le jour du trajet</span>
+            {% elseif status == 'completed' and booking.id not in reviewed %}
+                <details class="review">
+                    <summary class="btn btn-sm btn-success">Noter {{ booking.trip.driver.firstName }}</summary>
+                    <form method="post" action="{{ path('app_booking_review', {id: booking.id}) }}" class="review-form well">
+                        <input type="hidden" name="_token" value="{{ csrf_token('review' ~ booking.id) }}">
+                        <fieldset class="stars">
+                            <legend class="label">Votre note</legend>
+                            {% for i in 5..1 %}
+                                <input type="radio" id="r{{ booking.id }}-{{ i }}" name="rating" value="{{ i }}" {{ i == 5 ? 'checked' }}>
+                                <label for="r{{ booking.id }}-{{ i }}" title="{{ i }} sur 5">★</label>
+                            {% endfor %}
+                        </fieldset>
+                        <label class="visually-hidden" for="comment-{{ booking.id }}">Commentaire</label>
+                        <input class="form-control" id="comment-{{ booking.id }}" name="comment" maxlength="1000" placeholder="Un mot sur le trajet (facultatif)">
+                        <button type="submit" class="btn btn-success">Envoyer mon avis</button>
+                    </form>
+                </details>
             {% elseif status == 'completed' %}
-                <p class="small text-success mt-2 mb-0">✓ Avis déposé</p>
+                <span class="order-note">Avis déposé</span>
             {% endif %}
         </div>
+    </li>
+{% endmacro %}
+
+{% block body %}
+{% import _self as orders %}
+{% set upcoming = bookings|filter(b => b.status.value == 'confirmed')|sort((a, b) => a.fromStop.departureAt <=> b.fromStop.departureAt) %}
+{% set history = bookings|filter(b => b.status.value != 'confirmed')|sort((a, b) => b.fromStop.departureAt <=> a.fromStop.departureAt) %}
+{% if bookings is empty %}
+    <div class="empty-state well">
+        <h2>Aucune réservation pour l'instant.</h2>
+        <p class="text-muted">Cherchez un trajet entre deux villes, ou seulement une portion.</p>
+        <a class="btn btn-success" href="{{ path('app_home') }}">Chercher un trajet</a>
     </div>
 {% else %}
-    <p class="text-muted">Aucune réservation. <a href="{{ path('app_home') }}">Chercher un trajet</a></p>
-{% endfor %}
+    <section class="orders">
+        <div class="section-head">
+            <h2>À venir</h2>
+            <span class="text-muted">{{ upcoming|length }} réservation{{ upcoming|length > 1 ? 's' }}</span>
+        </div>
+        {% if upcoming is empty %}
+            <p class="text-muted ruled py-3">Aucun trajet à venir. <a class="link-under" href="{{ path('app_home') }}">Chercher un trajet</a></p>
+        {% else %}
+            <ol class="order-list">
+                {% for booking in upcoming %}{{ orders.row(booking, refunds, reviewed) }}{% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+
+    {% if history is not empty %}
+        <section class="orders mt-5">
+            <div class="section-head">
+                <h2>Historique</h2>
+                <span class="text-muted">{{ history|length }} réservation{{ history|length > 1 ? 's' }}</span>
+            </div>
+            <ol class="order-list">
+                {% for booking in history %}{{ orders.row(booking, refunds, reviewed) }}{% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+{% endif %}
 {% endblock %}

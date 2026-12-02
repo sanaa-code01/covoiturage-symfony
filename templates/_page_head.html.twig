@@ -1,0 +1,10 @@
+{# Bandeau des pages intérieures : le titre posé sur un relief d'arpentage (dessiné par survey-map.js).
+   Variables : title, et optionnellement kicker, lead #}
+<section class="page-head">
+    <canvas data-survey data-seed="{{ seed ?? 7.1 }}" aria-hidden="true"></canvas>
+    <div class="container">
+        {% if kicker is defined and kicker %}<span class="page-kicker">{{ kicker }}</span>{% endif %}
+        <h1>{{ title }}</h1>
+        {% if lead is defined and lead %}<p class="lead">{{ lead }}</p>{% endif %}
+    </div>
+</section>

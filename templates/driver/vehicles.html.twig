@@ -2,8 +2,11 @@
 
 {% block title %}Mes véhicules{% endblock %}
 
+{% block hero %}
+    {% include '_page_head.html.twig' with {kicker: 'Espace conducteur', title: 'Mes véhicules', lead: 'Ajoutez un véhicule pour publier des trajets. Le nombre de places proposées ne peut pas dépasser ses places passagers.', seed: 6.6} only %}
+{% endblock %}
+
 {% block body %}
-<h1 class="h3 mb-3">Mes véhicules</h1>
 
 <div class="row g-4">
     <div class="col-md-6">

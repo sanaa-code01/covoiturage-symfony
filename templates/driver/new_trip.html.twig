@@ -2,8 +2,11 @@
 
 {% block title %}Publier un trajet{% endblock %}
 
+{% block hero %}
+    {% include '_page_head.html.twig' with {kicker: 'Espace conducteur', title: 'Publier un trajet', lead: 'Indiquez vos étapes dans l\'ordre : chaque tronçon a son prix, et l\'application vous suggère un prix selon la distance routière réelle.', seed: 8.8} only %}
+{% endblock %}
+
 {% block body %}
-<h1 class="h3 mb-3">Publier un trajet</h1>
 
 <form method="post" class="card shadow-sm">
     <div class="card-body">

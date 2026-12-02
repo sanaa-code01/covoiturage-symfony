@@ -7,109 +7,122 @@
 {# Un trajet annulé ou passé n'a pas d'intérêt dans les moteurs de recherche #}
 {% block robots %}{% if trip.status.value != 'published' %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 
-{% block body %}
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <h1 class="h4">{{ trip }}</h1>
-                    <span class="badge {{ trip.status.value == 'published' ? 'text-bg-success' : 'text-bg-secondary' }} align-self-start">{{ trip.status.label }}</span>
-                </div>
-                <p class="text-muted">Départ le {{ trip.departureAt|date('d/m/Y à H:i') }}</p>
-
-                <ul class="stop-line ps-3">
-                    {% for stop in trip.stops %}
-                        <li>
-                            <strong>{{ stop.departureAt|date('H:i') }}</strong> {{ stop.city.name }}
-                            {% if not loop.last %}
-                                <div class="small text-muted meta">
-                                    <span>{{ stop.priceToNextCents|mad }} par place</span>
-                                    {% if stop.distanceKmToNext %}<span>{{ stop.distanceKmToNext|round }} km</span>{% endif %}
-                                </div>
-                            {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
-
-                <h2 class="h6 mt-4">Places libres par tronçon</h2>
-                <table class="table table-sm">
-                    <thead><tr><th>Tronçon</th><th>Prix / place</th><th>Places libres</th></tr></thead>
-                    <tbody>
-                    {% for segment in segments %}
-                        <tr>
-                            <td>{{ segment.from.city.name }} → {{ segment.to.city.name }}</td>
-                            <td>{{ segment.price|mad }}</td>
-                            <td>
-                                <span class="badge {{ segment.free > 0 ? 'text-bg-success' : 'text-bg-danger' }}">{{ segment.free }} / {{ trip.seatsOffered }}</span>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-
-                <h2 class="h6 mt-4">Itinéraire</h2>
-                <div id="trip-map" class="trip-map mb-1"></div>
-                <p class="small text-muted" id="map-note">© contributeurs OpenStreetMap, itinéraire OSRM</p>
-
-                {% if trip.comment %}<p class="fst-italic">« {{ trip.comment }} »</p>{% endif %}
-                <p class="mb-0 small text-muted">Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}</p>
-            </div>
+{% block hero %}
+<section class="trip-head page-head">
+    <canvas data-survey data-seed="5.3" aria-hidden="true"></canvas>
+    <div class="container">
+        <span class="small-print">Covoiturage</span>
+        <h1>{{ trip.firstStop.city.name }} → {{ trip.lastStop.city.name }}</h1>
+        <div class="meta">
+            <span class="num">{{ trip.departureAt|date('d/m/Y') }}, {{ trip.departureAt|date('H:i') }}</span>
+            <span>{{ trip.seatsOffered }} places proposées</span>
+            <span class="badge {{ trip.status.value == 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ trip.status.label }}</span>
         </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="row g-5 mt-1">
+    <div class="col-lg-7">
+        <div class="section-head"><h2>Étapes et places libres</h2></div>
+        <ol class="stops mb-5">
+            {% for stop in trip.stops %}
+                <li>
+                    <span class="num">{{ stop.departureAt|date('H:i') }}</span>
+                    <span class="pin" aria-hidden="true"></span>
+                    <span>
+                        <span class="where">{{ stop.city.name }}</span>
+                        {% if not loop.last %}
+                            {% set segment = segments[loop.index0] %}
+                            <span class="segment">Jusqu'à {{ segment.to.city.name }} : {{ segment.price|mad }} par place{% if stop.distanceKmToNext %}, <span class="num">{{ stop.distanceKmToNext|round }} km</span>{% endif %}</span>
+                        {% endif %}
+                    </span>
+                    {% if not loop.last %}
+                        <span class="seat-chip {{ segment.free <= 0 ? 'is-full' }}">{{ segment.free > 0 ? segment.free ~ ' sur ' ~ trip.seatsOffered ~ ' libres' : 'Complet' }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+
+        <div class="section-head"><h2>Itinéraire</h2></div>
+        <div id="trip-map" class="trip-map mb-2"></div>
+        <p class="small-print" id="map-note">© contributeurs OpenStreetMap, itinéraire OSRM</p>
+
+        {% if trip.comment %}
+            <div class="section-head mt-5"><h2>Le mot du conducteur</h2></div>
+            <p class="lead">« {{ trip.comment }} »</p>
+        {% endif %}
+
+        <div class="section-head mt-5"><h2>Le véhicule</h2></div>
+        <p>{{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %}, {{ trip.vehicle.color|lower }}{% endif %}</p>
     </div>
 
     <div class="col-lg-5">
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <h2 class="h6">Conducteur</h2>
-                <a href="{{ path('app_profile', {id: trip.driver.id}) }}" class="fs-5">{{ trip.driver.fullName }}</a>
-                <div class="text-muted">
-                    {% if driverRating.count > 0 %}
-                        ★ {{ driverRating.average }} / 5 ({{ driverRating.count }} avis)
-                    {% else %}
-                        Pas encore d'avis
-                    {% endif %}
+        <div class="well p-4 mb-5">
+            <span class="small-print">Conducteur</span>
+            <div class="d-flex align-items-center gap-3 mt-2">
+                <span class="avatar avatar-lg" aria-hidden="true">{{ trip.driver.firstName|first }}{{ trip.driver.lastName|first }}</span>
+                <div>
+                    <a href="{{ path('app_profile', {id: trip.driver.id}) }}" class="h4 d-block mb-1">{{ trip.driver.fullName }}</a>
+                    <span class="text-muted">
+                        {% if driverRating.count > 0 %}{{ driverRating.average }} sur 5, {{ driverRating.count }} avis{% else %}Pas encore d'avis{% endif %}
+                    </span>
                 </div>
             </div>
         </div>
 
         {% if trip.status.value == 'published' %}
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6">Réserver</h2>
-                    {% if not app.user %}
-                        <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour réserver.</p>
-                    {% elseif app.user == trip.driver %}
-                        <p class="text-muted mb-0">C'est votre trajet.</p>
-                    {% else %}
-                        <form method="post" action="{{ path('app_trip_book', {id: trip.id}) }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token('book' ~ trip.id) }}">
-                            <div class="mb-2">
+            <section class="well booking-panel" id="booking-card">
+                <div class="booking-head">
+                    <h2 class="h4 mb-0">Réserver une place</h2>
+                    <span class="status-chip status-chip--confirmed" id="booking-free">—</span>
+                </div>
+                {% if not app.user %}
+                    <p class="mb-3">Connectez-vous pour réserver une place sur ce trajet.</p>
+                    <a class="btn btn-success w-100" href="{{ path('app_login') }}">Se connecter</a>
+                {% elseif app.user == trip.driver %}
+                    <p class="mb-0 text-muted">C'est votre trajet : vous voyez vos passagers dans « Mes trajets ».</p>
+                {% else %}
+                    <form method="post" action="{{ path('app_trip_book', {id: trip.id}) }}" class="booking-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('book' ~ trip.id) }}">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
                                 <label class="form-label" for="book-from">Je monte à</label>
                                 <select class="form-select" id="book-from" name="from">
                                     {% for stop in trip.stops|slice(0, trip.stops|length - 1) %}
-                                        <option value="{{ stop.id }}" {{ selectedFrom == stop.id ? 'selected' }}>{{ stop.city.name }} ({{ stop.departureAt|date('H:i') }})</option>
+                                        <option value="{{ stop.id }}" data-position="{{ stop.position }}" {{ selectedFrom == stop.id ? 'selected' }}>{{ stop.city.name }}, {{ stop.departureAt|date('H:i') }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="mb-2">
+                            <div class="col-sm-6">
                                 <label class="form-label" for="book-to">Je descends à</label>
                                 <select class="form-select" id="book-to" name="to">
                                     {% for stop in trip.stops|slice(1) %}
-                                        <option value="{{ stop.id }}" {{ (selectedTo == stop.id or (not selectedTo and loop.last)) ? 'selected' }}>{{ stop.city.name }} ({{ stop.departureAt|date('H:i') }})</option>
+                                        <option value="{{ stop.id }}" data-position="{{ stop.position }}" {{ (selectedTo == stop.id or (not selectedTo and loop.last)) ? 'selected' }}>{{ stop.city.name }}, {{ stop.departureAt|date('H:i') }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="mb-3">
+                            <div class="col-12">
                                 <label class="form-label" for="book-seats">Nombre de places</label>
-                                <input class="form-control" type="number" id="book-seats" name="seats" min="1" max="{{ trip.seatsOffered }}" value="1">
+                                <input class="form-control" type="number" id="book-seats" name="seats" min="1" max="{{ trip.seatsOffered }}" value="1" inputmode="numeric">
                             </div>
-                            <button class="btn btn-success w-100">Réserver (paiement simulé)</button>
-                            <p class="small text-muted mt-2 mb-0">Prix = somme des tronçons × nombre de places. Annulation : 100 % le jour de la réservation, 75 % ensuite, impossible le jour du trajet.</p>
-                        </form>
-                    {% endif %}
-                </div>
-            </div>
+                        </div>
+
+                        {# Le reçu, recalculé en direct ; le serveur revérifie tout à la réservation #}
+                        <div class="receipt" aria-live="polite">
+                            <div class="receipt-line"><span id="booking-detail">Prix par place</span><span class="num" id="booking-per-seat">—</span></div>
+                            <div class="receipt-line"><span>Nombre de places</span><span class="num" id="booking-seats-count">1</span></div>
+                            <div class="receipt-total"><span>Total, paiement simulé</span><strong id="booking-total">—</strong></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100" id="booking-submit">Réserver</button>
+                        <p class="small-print mt-2 mb-0">Annulation remboursée à 100 % le jour de la réservation, à 75 % ensuite, impossible le jour du trajet.</p>
+                    </form>
+                {% endif %}
+            </section>
+            {# Prix et places de chaque tronçon, pour le calcul en direct (le serveur revérifie tout à la réservation) #}
+            <script type="application/json" id="segments-data">{{ segments|map(s => {price: s.price, free: s.free})|json_encode|raw }}</script>
         {% endif %}
     </div>
 </div>
@@ -137,8 +150,10 @@
         return;
     }
 
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || 'blue';
-    data.stops.forEach(stop => L.circleMarker([stop.lat, stop.lon], { radius: 7, color, fillColor: '#fff', fillOpacity: 1, weight: 3 })
+    const css = getComputedStyle(document.documentElement);
+    const color = css.getPropertyValue('--color-accent').trim() || 'red';
+    const paper = css.getPropertyValue('--color-paper-2').trim() || 'white';
+    data.stops.forEach(stop => L.circleMarker([stop.lat, stop.lon], { radius: 7, color, fillColor: paper, fillOpacity: 1, weight: 3 })
         .addTo(map).bindPopup(`<strong>${stop.time}</strong> ${stop.name}`));
 
     // Tracé routier réel ; à défaut (service indisponible), lignes droites entre les étapes
@@ -149,6 +164,40 @@
     if (data.error) {
         document.getElementById('map-note').textContent = 'Tracé routier indisponible, affichage approximatif.';
     }
+})();
+</script>
+
+<script>
+// Prix en direct : somme des tronçons entre la montée et la descente, multipliée par le nombre de places
+(() => {
+    const data = document.getElementById('segments-data');
+    const from = document.getElementById('book-from'), to = document.getElementById('book-to'), seats = document.getElementById('book-seats');
+    if (!data || !from || !to || !seats) return;
+    const segments = JSON.parse(data.textContent);
+    const money = (cents) => (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
+    const update = () => {
+        const a = Number(from.selectedOptions[0].dataset.position), b = Number(to.selectedOptions[0].dataset.position);
+        const total = document.getElementById('booking-total'), detail = document.getElementById('booking-detail'), free = document.getElementById('booking-free'), submit = document.getElementById('booking-submit');
+        const perSeatEl = document.getElementById('booking-per-seat'), seatsEl = document.getElementById('booking-seats-count');
+        if (b <= a) {
+            total.textContent = '—'; perSeatEl.textContent = '—'; detail.textContent = 'La descente doit être après la montée'; free.textContent = '—'; submit.disabled = true; return;
+        }
+        const part = segments.slice(a, b);
+        const perSeat = part.reduce((sum, s) => sum + s.price, 0);
+        const available = Math.min(...part.map((s) => s.free));
+        const n = Math.max(1, Number(seats.value) || 1);
+        total.textContent = money(perSeat * n);
+        perSeatEl.textContent = money(perSeat);
+        seatsEl.textContent = n;
+        detail.textContent = `Prix par place, ${b - a} tronçon${b - a > 1 ? 's' : ''}`;
+        free.textContent = available > 0 ? `${available} place${available > 1 ? 's' : ''} libre${available > 1 ? 's' : ''}` : 'Complet';
+        free.className = 'status-chip ' + (available > 0 ? 'status-chip--confirmed' : 'status-chip--full');
+        seats.max = Math.max(1, available);
+        submit.disabled = available < n;
+        submit.textContent = available <= 0 ? 'Complet sur cette portion' : (available < n ? `Seulement ${available} place${available > 1 ? 's' : ''}` : 'Réserver');
+    };
+    [from, to, seats].forEach((el) => el.addEventListener('input', update));
+    update();
 })();
 </script>
 {% endblock %}

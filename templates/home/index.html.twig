@@ -1,84 +1,151 @@
 {% extends 'base.html.twig' %}
 
-{% block hero %}
-<section class="hero">
-    <div class="container">
-        <h1 class="mb-2">Voyagez ensemble à travers le Maroc</h1>
-        <p class="mb-4">D'Agadir à Tanger, réservez tout ou partie d'un trajet, à prix partagé.</p>
+{% block title %}Covoiturage Maroc — partagez la route entre les villes du Maroc{% endblock %}
 
-        <form method="get" action="{{ path('app_home') }}" class="search-box">
-            <div class="row g-2">
-                <div class="col-md-4">
-                    <select class="form-select" name="from" aria-label="Départ" required>
-                        <option value="">Ville de départ</option>
-                        {% for city in cities %}
-                            <option value="{{ city.id }}" {{ search.from == city.id ? 'selected' }}>{{ city.name }}</option>
-                        {% endfor %}
-                    </select>
+{% block hero %}
+<section class="map-hero">
+    {# Vraie carte OpenStreetMap en fond + trajets sur la route réelle (OSRM) : public/js/home-map.js #}
+    <div id="home-map" class="home-map" data-routes-url="{{ path('app_map_routes') }}" aria-label="Carte des villes et des trajets à venir"></div>
+    <script type="application/json" id="map-cities">{{ mapCities|json_encode|raw }}</script>
+    <div class="map-fade" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="map-copy">
+            <h1>Prenez la route à plusieurs.</h1>
+            <p class="lead">D'Agadir à Tanger, réservez tout un trajet ou seulement une portion, et payez seulement les tronçons parcourus.</p>
+
+            <form method="get" action="{{ path('app_home') }}" class="well search-card" role="search">
+                <div class="row align-items-end">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="from">Départ</label>
+                        <select class="form-select" id="from" name="from" required>
+                            <option value="">Ville de départ</option>
+                            {% for city in cities %}
+                                <option value="{{ city.id }}" {{ search.from == city.id ? 'selected' }}>{{ city.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="to">Arrivée</label>
+                        <select class="form-select" id="to" name="to" required>
+                            <option value="">Ville d'arrivée</option>
+                            {% for city in cities %}
+                                <option value="{{ city.id }}" {{ search.to == city.id ? 'selected' }}>{{ city.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="date">Date</label>
+                        <input class="form-control" type="date" id="date" name="date" value="{{ search.date }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <button type="submit" class="btn btn-success w-100">Rechercher un trajet</button>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <select class="form-select" name="to" aria-label="Arrivée" required>
-                        <option value="">Ville d'arrivée</option>
-                        {% for city in cities %}
-                            <option value="{{ city.id }}" {{ search.to == city.id ? 'selected' }}>{{ city.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <input class="form-control" type="date" name="date" value="{{ search.date }}" aria-label="Date" required>
-                </div>
-                <div class="col-md-2 d-grid">
-                    <button class="btn btn-success">Rechercher</button>
-                </div>
+                <p class="map-hint">Ou cliquez une ville sur la carte : la première est le départ, la seconde l'arrivée.</p>
+            </form>
+        </div>
+
+        <div class="map-stage">
+            <div class="map-legend">
+                <span class="map-count" id="map-count">Chargement des trajets…</span>
+                <span><span class="legend-route"></span>Trajets</span>
+                <span><span class="legend-from"></span>Départ choisi</span>
+                <span><span class="legend-to"></span>Arrivée choisie</span>
             </div>
-        </form>
+        </div>
     </div>
 </section>
 {% endblock %}
 
 {% block body %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        {% if results is not null %}
-            <h2 class="h4 mt-2 mb-3">{{ results|length }} trajet{{ results|length > 1 ? 's' }} disponible{{ results|length > 1 ? 's' }}</h2>
+<section class="departures">
+    {% if results is not null %}
+        <div class="section-head">
+            <h2>{{ results|length }} trajet{{ results|length > 1 ? 's' }} ce jour-là</h2>
+            <a class="link-under" href="{{ path('app_home') }}">Tous les départs</a>
+        </div>
+        <div class="ruled">
             {% for result in results %}
                 {% include '_trip_card.html.twig' with {trip: result.trip, from: result.from, to: result.to} only %}
             {% else %}
-                <div class="card"><div class="card-body p-4 text-center">
-                    <p class="mb-0 text-muted">Aucun trajet ce jour-là. Essayez une autre date.</p>
-                </div></div>
+                <p class="text-muted py-4">Aucun trajet ce jour-là entre ces deux villes. Essayez la veille ou le lendemain.</p>
             {% endfor %}
-        {% else %}
-            <h2 class="h4 mt-2 mb-3">Prochains départs</h2>
+        </div>
+    {% else %}
+        <div class="section-head">
+            <h2>Prochains départs</h2>
+            {% if app.user %}<a class="link-under" href="{{ path('app_driver_trip_new') }}">Publier un trajet</a>{% endif %}
+        </div>
+        <div class="ruled">
             {% for trip in upcoming %}
                 {% include '_trip_card.html.twig' with {trip: trip} only %}
             {% else %}
-                <p class="text-muted">Aucun trajet publié pour le moment.</p>
+                <p class="text-muted py-4">Aucun trajet publié pour le moment.</p>
             {% endfor %}
-        {% endif %}
-    </div>
-</div>
+        </div>
+    {% endif %}
+</section>
 
-{% if results is null %}
-<div class="row g-4 mt-4 features">
-    <div class="col-md-4">
-        <div class="feature">
-            <h3 class="h6 mb-2">Réservez une portion</h3>
-            <p class="text-muted small mb-0">Montez ou descendez à une étape : vous ne payez que les tronçons parcourus.</p>
+{% if results is null and links is not empty %}
+    <section class="links">
+        <div class="section-head">
+            <h2>Les liaisons proposées</h2>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="feature">
-            <h3 class="h6 mb-2">Jamais de surréservation</h3>
-            <p class="text-muted small mb-0">Les places sont comptées tronçon par tronçon, même quand deux personnes réservent en même temps.</p>
+        <div class="link-grid">
+            {% for link in links %}
+                <a class="link-card" href="{{ path('app_home', {from: link.from.id, to: link.to.id, date: link.next|date('Y-m-d')}) }}">
+                    <span class="link-route">{{ link.from.name }} <span aria-hidden="true">→</span> {{ link.to.name }}</span>
+                    <span class="link-facts">
+                        <span>{{ link.count }} trajet{{ link.count > 1 ? 's' }} à venir</span>
+                        <span>Prochain : <span class="num">{{ link.next|date('d/m') }}</span></span>
+                    </span>
+                    <span class="link-price">dès {{ link.minPrice|mad }}</span>
+                </a>
+            {% endfor %}
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="feature">
-            <h3 class="h6 mb-2">Des avis vérifiés</h3>
-            <p class="text-muted small mb-0">Seuls les passagers ayant réellement voyagé peuvent noter un conducteur.</p>
-        </div>
-    </div>
-</div>
+    </section>
 {% endif %}
+
+{% if results is null and example %}
+    {% set stops = example.stops.values %}
+    {% set last = stops|length - 1 %}
+    {% set total = 0 %}
+    {% for stop in stops %}{% set total = total + (stop.priceToNextCents ?? 0) %}{% endfor %}
+    {% set portion = stops[last - 1].priceToNextCents %}
+    <section class="bill">
+        <div>
+            <h2>Vous payez seulement votre portion.</h2>
+            <p class="lead">Chaque trajet est découpé en tronçons, et chaque place est comptée tronçon par tronçon : une place libérée à une étape est proposée aux passagers suivants.</p>
+        </div>
+        <div class="bill-field">
+            <div class="bill-sheet">
+                <h3>Exemple : {{ example.firstStop.city.name }} → {{ example.lastStop.city.name }}, le {{ example.departureAt|date('d/m') }}</h3>
+                <ol class="bill-lines">
+                    {% for stop in stops|slice(0, last) %}
+                        <li class="{{ loop.index0 == last - 1 ? 'is-mine' }}">
+                            <span class="num">{{ stop.departureAt|date('H:i') }}</span>
+                            <span>{{ stop.city.name }} → {{ stops[loop.index0 + 1].city.name }}</span>
+                            <span class="num">{{ stop.priceToNextCents|mad }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <div class="bill-total">
+                    <span>Vous montez à {{ stops[last - 1].city.name }} : une place</span>
+                    <strong>{{ portion|mad }}</strong>
+                </div>
+                <p class="small-print mt-2 mb-0">Au lieu de {{ total|mad }} pour tout le trajet.</p>
+            </div>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/home-map.js?v=4"></script>
 {% endblock %}

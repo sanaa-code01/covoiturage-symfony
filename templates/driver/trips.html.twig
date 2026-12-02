@@ -2,10 +2,14 @@
 
 {% block title %}Mes trajets{% endblock %}
 
+{% block hero %}
+    {% include '_page_head.html.twig' with {kicker: 'Espace conducteur', title: 'Mes trajets', lead: 'Vos trajets publiés, vos passagers tronçon par tronçon, et les actions possibles avant et après le départ.', seed: 2.4} only %}
+{% endblock %}
+
 {% block body %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Mes trajets (conducteur)</h1>
-    <a class="btn btn-success" href="{{ path('app_driver_trip_new') }}">+ Publier un trajet</a>
+<div class="section-head">
+    <h2>{{ trips|length }} trajet{{ trips|length > 1 ? 's' }}</h2>
+    <a class="btn btn-success" href="{{ path('app_driver_trip_new') }}">Publier un trajet</a>
 </div>
 
 {% for trip in trips %}

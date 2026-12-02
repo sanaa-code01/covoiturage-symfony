@@ -2,13 +2,17 @@
 
 {% block title %}{{ profile.fullName }}{% endblock %}
 
+{% block hero %}
+    {% include '_page_head.html.twig' with {kicker: 'Profil', title: profile.fullName, seed: 9.4} only %}
+{% endblock %}
+
 {% block body %}
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card shadow-sm">
             <div class="card-body text-center">
                 <div class="avatar avatar-lg">{{ profile.firstName|first }}{{ profile.lastName|first }}</div>
-                <h1 class="h4 mt-2">{{ profile.fullName }}</h1>
+                <p class="h4 mt-2">{{ profile.fullName }}</p>
                 <p class="text-muted small">Membre depuis {{ profile.createdAt|date('m/Y') }}</p>
                 <div class="fs-4">
                     {% if rating.count > 0 %}★ {{ rating.average }} / 5{% else %}—{% endif %}
