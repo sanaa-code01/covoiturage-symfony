@@ -3,57 +3,66 @@
 {% block content_title %}Tableau de bord{% endblock %}
 
 {% block main %}
-<style>
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-    .kpi, .panel, .panel td, .panel th, .panel h2 { color: #10282b; }
-    .kpi { background: #fff; border-radius: 12px; padding: 1.1rem 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    .kpi .label { color: #6b7c7e; font-size: .85rem; }
-    .kpi .value { font-size: 1.8rem; font-weight: 700; color: #064e52; }
-    .kpi .sub { font-size: .8rem; color: #6b7c7e; }
-    .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
-    .panel { background: #fff; border-radius: 12px; padding: 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    .panel h2 { font-size: 1rem; margin: 0 0 .8rem; }
-    .panel table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    .panel td, .panel th { padding: .45rem .3rem; border-bottom: 1px solid #eef2f2; text-align: left; }
-</style>
+<p class="cm-lead">L'activité de la plateforme en un coup d'œil. Les montants sont des paiements simulés.</p>
 
-<div class="kpis">
-    <div class="kpi"><div class="label">Utilisateurs</div><div class="value">{{ stats.users }}</div></div>
-    <div class="kpi">
-        <div class="label">Trajets publiés</div><div class="value">{{ stats.trips.published }}</div>
+<div class="cm-kpis">
+    <div class="cm-kpi is-accent">
+        <div class="label">Volume réservé</div>
+        <div class="value">{{ stats.revenue|mad }}</div>
+        <div class="sub">paiements simulés</div>
+    </div>
+    <div class="cm-kpi">
+        <div class="label">Trajets publiés</div>
+        <div class="value">{{ stats.trips.published }}</div>
         <div class="sub">{{ stats.trips.completed }} effectués · {{ stats.trips.cancelled }} annulés</div>
     </div>
-    <div class="kpi"><div class="label">Réservations actives</div><div class="value">{{ stats.bookings }}</div></div>
-    <div class="kpi"><div class="label">Volume réservé</div><div class="value">{{ stats.revenue|mad }}</div><div class="sub">paiements simulés</div></div>
-    <div class="kpi"><div class="label">Note moyenne des conducteurs</div><div class="value">{{ stats.rating ?? '—' }}{% if stats.rating %} ★{% endif %}</div></div>
+    <div class="cm-kpi">
+        <div class="label">Réservations actives</div>
+        <div class="value">{{ stats.bookings }}</div>
+    </div>
+    <div class="cm-kpi">
+        <div class="label">Utilisateurs</div>
+        <div class="value">{{ stats.users }}</div>
+    </div>
+    <div class="cm-kpi">
+        <div class="label">Note moyenne des conducteurs</div>
+        <div class="value">{{ stats.rating ?? '—' }}{% if stats.rating %} ★{% endif %}</div>
+    </div>
 </div>
 
-<div class="panels">
-    <div class="panel">
+<div class="cm-panels">
+    <section class="cm-panel">
         <h2>Portions les plus réservées</h2>
+        {% set best = topRoutes is empty ? 1 : max(topRoutes|map(r => r.total)) %}
         <table>
-            <tr><th>Portion</th><th>Réservations</th></tr>
+            <tr><th>Portion</th><th></th><th class="num">Réservations</th></tr>
             {% for row in topRoutes %}
-                <tr><td>{{ row.fromCity }} → {{ row.toCity }}</td><td>{{ row.total }}</td></tr>
+                <tr>
+                    <td class="route">{{ row.fromCity }} → {{ row.toCity }}</td>
+                    <td style="width: 40%"><div class="cm-bar"><span style="width: {{ (row.total / best * 100)|round }}%"></span></div></td>
+                    <td class="num">{{ row.total }}</td>
+                </tr>
             {% else %}
-                <tr><td colspan="2">Aucune réservation.</td></tr>
+                <tr><td colspan="3">Aucune réservation pour le moment.</td></tr>
             {% endfor %}
         </table>
-    </div>
+    </section>
 
-    <div class="panel">
+    <section class="cm-panel">
         <h2>Dernières réservations</h2>
         <table>
-            <tr><th>Passager</th><th>Portion</th><th>Montant</th><th>Statut</th></tr>
+            <tr><th>Passager</th><th>Portion</th><th class="num">Montant</th><th>Statut</th></tr>
             {% for booking in latestBookings %}
                 <tr>
                     <td>{{ booking.passenger.fullName }}</td>
-                    <td>{{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}</td>
-                    <td>{{ booking.totalPriceCents|mad }}</td>
-                    <td>{{ booking.status.label }}</td>
+                    <td class="route">{{ booking.fromStop.city.name }} → {{ booking.toStop.city.name }}</td>
+                    <td class="num">{{ booking.totalPriceCents|mad }}</td>
+                    <td><span class="cm-chip cm-chip--{{ booking.status.value }}">{{ booking.status.label }}</span></td>
                 </tr>
+            {% else %}
+                <tr><td colspan="4">Aucune réservation pour le moment.</td></tr>
             {% endfor %}
         </table>
-    </div>
+    </section>
 </div>
 {% endblock %}

@@ -1,0 +1,130 @@
+/*
+ * Back-office aux couleurs du site (thème Furrow + accent bleu océan).
+ * EasyAdmin 5 se règle presque entièrement par ses variables CSS : on les remplace par nos teintes.
+ */
+:root {
+  /* nos teintes (préfixe cm- pour ne pas croiser les variables d'EasyAdmin) */
+  --cm-paper: oklch(96% 0.011 85);
+  --cm-paper-2: oklch(99.5% 0.005 85);
+  --cm-paper-3: oklch(92% 0.016 85);
+  --cm-ink: oklch(18% 0.006 60);
+  --cm-ink-2: oklch(28% 0.008 60);
+  --cm-muted: oklch(44% 0.012 60);
+  --cm-rule: oklch(88% 0.013 85);
+  --cm-blue: oklch(53% 0.13 235);
+  --cm-blue-soft: oklch(93% 0.035 230);
+  --cm-green: oklch(48% 0.11 150);
+  --cm-green-soft: oklch(92% 0.04 150);
+  --cm-red: oklch(52% 0.19 27);
+  --cm-red-soft: oklch(94% 0.03 27);
+  --cm-shadow: 0 1px 2px oklch(18% 0.006 60 / 0.08), 0 14px 28px -16px oklch(18% 0.006 60 / 0.28);
+  --cm-display: "Red Hat Display", "Red Hat Text", ui-sans-serif, sans-serif;
+  --cm-blue-deep: oklch(44% 0.12 237);
+  --cm-sky: oklch(86% 0.07 225);
+
+  /* couleurs lues par survey-map.js pour dessiner le relief */
+  --color-contour: oklch(62% 0.07 58);
+  --color-ink: var(--cm-ink);
+
+  /* les réglages globaux d'EasyAdmin */
+  --ea-primary: var(--cm-blue);
+  --ea-primary-foreground: oklch(99% 0.004 90);
+  --ea-radius: 6px;
+  --font-family-sans-serif: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --font-family-monospace: "Red Hat Mono", ui-monospace, monospace;
+
+  --body-bg: var(--cm-paper);
+  /* transparent : on voit le relief dessiné derrière la page */
+  --content-bg: transparent;
+  --content-panel-bg: var(--cm-paper-2);
+  --text-color: var(--cm-ink);
+  --text-muted: var(--cm-muted);
+  --border-color: var(--cm-rule);
+  --link-color: var(--cm-blue);
+  --link-hover-color: var(--cm-ink);
+
+  /* la barre latérale en bleu océan, texte clair ; l'entrée active est une touche papier */
+  --sidebar-bg: var(--cm-blue);
+  --sidebar-border-color: var(--cm-blue-deep);
+  --sidebar-menu-color: oklch(97% 0.01 230);
+  --sidebar-menu-icon-color: var(--cm-sky);
+  --sidebar-menu-header-color: var(--cm-sky);
+  --sidebar-menu-hover-color: #fff;
+  --sidebar-item-hover-bg: var(--cm-blue-deep);
+  --sidebar-menu-active-item-bg: var(--cm-paper-2);
+  --sidebar-menu-active-item-color: var(--cm-ink);
+  --sidebar-logo-color: #fff;
+
+  --table-cell-border-color: var(--cm-rule);
+  --table-hover-cell-bg: var(--cm-blue-soft);
+  --table-thead-color: var(--cm-muted);
+  --form-control-bg: var(--cm-paper-2);
+  --form-input-border-color: color-mix(in oklab, var(--cm-ink) 35%, var(--cm-rule));
+  --content-search-input-bg: var(--cm-paper-2);
+  --pagination-active-bg: var(--cm-ink);
+  --pagination-active-color: var(--cm-paper-2);
+}
+
+/* Titres en Red Hat Display, comme sur le site */
+.content-header-title h1, .logo-custom, .cm-panel h2, .cm-kpi .value { font-family: var(--cm-display); letter-spacing: -0.02em; }
+.content-header-title h1 { font-weight: 600; }
+
+/* Le logo : « Covoiturage Maroc » avec « Maroc » en bleu */
+.logo-custom { font-weight: 600; color: #fff; }
+.logo-custom .brand-accent { color: var(--cm-sky); }
+.logo-custom small { display: block; font-family: var(--font-family-sans-serif); font-size: .8rem; font-weight: 500; color: var(--cm-sky); letter-spacing: 0; }
+
+/* Entrée de menu active : une touche encre, comme les boutons du site */
+.ea-sidebar-item.is-active { border-radius: 6px; box-shadow: 0 2px 0 oklch(18% 0.006 60 / .35); }
+.ea-sidebar-item.is-active .ea-sidebar-item-icon { color: var(--cm-blue) !important; }
+
+/* Le relief en courbes de niveau, fixé derrière toute la page */
+.cm-survey { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+html { background: var(--cm-paper); }
+body, .wrapper { background: transparent !important; }
+/* le bloc de contenu d'EasyAdmin est transparent pour laisser voir le relief */
+.main-content, .content-wrapper, .content { background: transparent !important; }
+
+/* Les listes : une carte papier, bordure encre fine */
+.datagrid-scroll { background: var(--cm-paper-2); border: 1px solid var(--cm-ink); border-radius: 10px; box-shadow: var(--cm-shadow); overflow: hidden; }
+.table.datagrid thead th { text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; }
+
+/* Boutons principaux : la touche bleue du site */
+.btn-primary, .action-new { box-shadow: 0 2px 0 color-mix(in oklab, var(--cm-blue) 60%, var(--cm-ink)); }
+
+/* Badges de statut (Confirmée, Annulée…) */
+.badge { font-weight: 600; border-radius: 6px; }
+
+/* ---------- Tableau de bord ---------- */
+.cm-lead { color: var(--cm-muted); margin: -.5rem 0 1.5rem; }
+.cm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.cm-kpi { background: var(--cm-paper-2); border: 1px solid var(--cm-ink); border-radius: 10px; padding: 1.1rem 1.25rem; box-shadow: var(--cm-shadow); }
+.cm-kpi .label { color: var(--cm-muted); font-size: .85rem; }
+.cm-kpi .value { white-space: nowrap; font-size: clamp(1.5rem, 1.6vw + .5rem, 2rem); font-weight: 600; color: var(--cm-ink); line-height: 1.2; margin-top: .25rem; }
+.cm-kpi .sub { font-size: .8rem; color: var(--cm-muted); }
+.cm-kpi.is-accent { background: var(--cm-blue); border-color: var(--cm-blue); }
+.cm-kpi.is-accent .label, .cm-kpi.is-accent .value, .cm-kpi.is-accent .sub { color: var(--ea-primary-foreground); }
+
+.cm-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem; }
+@media (max-width: 1300px) { .cm-panels { grid-template-columns: minmax(0, 1fr); } }
+.cm-panel { background: var(--cm-paper-2); border: 1px solid var(--cm-ink); border-radius: 10px; padding: 1.25rem; box-shadow: var(--cm-shadow); }
+.cm-panel h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 1rem; color: var(--cm-ink); }
+.cm-panel { overflow-x: auto; }
+/* on ne coupe jamais un nom de ville au milieu (EasyAdmin coupe les mots par défaut) */
+.cm-panel td, .cm-panel th { word-break: normal; overflow-wrap: normal; hyphens: none; }
+.cm-panel .route, .cm-panel .num, .cm-chip { white-space: nowrap; }
+.cm-panel table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.cm-panel th { white-space: nowrap; color: var(--cm-muted); font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.cm-panel td, .cm-panel th { padding: .6rem .35rem; border-bottom: 1px solid var(--cm-rule); text-align: left; color: var(--cm-ink); vertical-align: middle; }
+.cm-panel tr:last-child td { border-bottom: 0; }
+.cm-panel .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Barre de popularité d'une portion */
+.cm-bar { height: 8px; border-radius: 4px; background: var(--cm-paper-3); overflow: hidden; min-width: 80px; }
+.cm-bar span { display: block; height: 100%; background: var(--cm-blue); border-radius: 4px; }
+
+/* Puces de statut, les mêmes que « Mes réservations » */
+.cm-chip { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; background: var(--cm-paper-3); color: var(--cm-ink-2); }
+.cm-chip--confirmed { background: var(--cm-green-soft); color: var(--cm-green); }
+.cm-chip--completed { background: var(--cm-blue-soft); color: var(--cm-blue); }
+.cm-chip--cancelled_by_passenger, .cm-chip--cancelled_by_driver { background: var(--cm-red-soft); color: var(--cm-red); }

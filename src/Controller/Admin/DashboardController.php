@@ -5,6 +5,8 @@ namespace App\Controller\Admin;
 use App\Entity\Booking;
 use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -66,7 +68,20 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Covoiturage Maroc — Administration');
+            ->setTitle('Covoiturage <span class="brand-accent">Maroc</span><small>Administration</small>')
+            // Un seul thème clair, celui du site : on retire le mode sombre d'EasyAdmin
+            ->disableDarkMode();
+    }
+
+    /** Les polices et les couleurs du site (thème Furrow, accent bleu océan). */
+    public function configureAssets(): Assets
+    {
+        return Assets::new()
+            ->addCssFile('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap')
+            ->addCssFile('css/admin.css?v=3')
+            // Le fond en courbes de niveau, dessiné par le même script que les bandeaux du site
+            ->addJsFile(Asset::new('js/admin-bg.js')->defer())
+            ->addJsFile(Asset::new('js/survey-map.js?v=4')->defer());
     }
 
     public function configureMenuItems(): iterable
