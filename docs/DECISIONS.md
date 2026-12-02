@@ -202,7 +202,7 @@ Points que l'énoncé ne précise pas, sur lesquels j'ai fait une hypothèse :
 - **Prix d'un tronçon** : il est par place ; deux places coûtent deux fois le prix.
 - **Étapes** : un trajet a au plus 5 étapes, et une même ville ne peut pas y apparaître deux fois.
 
-## D13 — Refonte visuelle : thème Furrow, vraie carte et accent bleu
+## D13 — 2026-12-02 — Refonte visuelle : thème Furrow, vraie carte et accent bleu
 
 **Contexte.** L'interface de départ (Bootstrap par défaut) était correcte mais banale. Je voulais une identité visuelle qui donne envie d'utiliser l'application.
 

@@ -97,6 +97,7 @@ Détails, commandes et dépannage : **[INSTALL.md](INSTALL.md)**.
 - **Pas de surréservation** même en cas de réservations simultanées : transaction + `SELECT … FOR UPDATE` sur le trajet (testé).
 - **Annulation passager** : 100 % remboursé le jour de la réservation, 75 % ensuite, impossible le jour du trajet.
 - **Annulation conducteur** : jusqu'au départ, tous les passagers remboursés à 100 %, annulation visible sur son profil.
+- **Planning du conducteur** : impossible de publier deux trajets qui se chevauchent (D14).
 - **Avis** : le passager note le conducteur après un trajet effectué, une fois, dans les 14 jours.
 - **Espace conducteur** : véhicules, publication d'un trajet jusqu'à 5 étapes avec prix suggérés, liste des passagers.
 - **Carte** du trajet avec le tracé routier réel ; l'application reste utilisable si les API ne répondent pas.
@@ -115,4 +116,4 @@ Détails, commandes et dépannage : **[INSTALL.md](INSTALL.md)**.
 - [docs/MODELE.md](docs/MODELE.md) — modèle de données (diagramme Mermaid) et choix de conception
 - [docs/DECISIONS.md](docs/DECISIONS.md) — journal daté des décisions et réponses aux « Questions à trancher »
 - [INSTALL.md](INSTALL.md) — installation pas à pas, comptes de démo, dépannage
-- `tests/` — tests unitaires et d'intégration : `docker compose exec -u www-data php php bin/phpunit --testdox`
+- `tests/` — 50 tests (unitaires, d'intégration et fonctionnels), lancés à chaque push par GitHub Actions : `docker compose exec -u www-data php php bin/phpunit --testdox`
