@@ -39,11 +39,7 @@ class TripCrudController extends AbstractCrudController
                 TripStatus::cases(),
             ))
             ->renderAsBadges();
-        yield TextField::new('route', 'Trajet')
-            ->setVirtual(true)
-            ->formatValue(fn ($value, Trip $trip) => (string) $trip)
-            ->setSortable(false)
-            ->hideOnForm();
+        yield TextField::new('route', 'Trajet')->setSortable(false)->hideOnForm();
         yield DateTimeField::new('departureAt', 'Départ')->setSortable(false)->hideOnForm();
         yield AssociationField::new('driver', 'Conducteur');
         yield AssociationField::new('vehicle', 'Véhicule')->hideOnIndex();

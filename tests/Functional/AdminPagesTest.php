@@ -25,5 +25,10 @@ final class AdminPagesTest extends AppWebTestCase
             self::assertResponseIsSuccessful('Liste '.$entity);
         }
         self::assertSelectorTextContains('body', 'Agadir');
+
+        // La liste des trajets affiche bien l'itinéraire, pas « Inaccessible »
+        $this->client->request('GET', $router->generate('admin_trip_index'));
+        self::assertSelectorTextContains('table.datagrid', 'Agadir → Casablanca');
+        self::assertSelectorTextNotContains('table.datagrid', 'Inaccessible');
     }
 }

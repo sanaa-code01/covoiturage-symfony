@@ -197,6 +197,12 @@ class Trip
         return $this->bookings;
     }
 
+    /** « Agadir → Casablanca » : utilisé par le back-office. */
+    public function getRoute(): string
+    {
+        return (string) $this;
+    }
+
     public function __toString(): string
     {
         return sprintf(

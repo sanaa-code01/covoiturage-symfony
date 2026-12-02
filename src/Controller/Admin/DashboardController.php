@@ -7,6 +7,7 @@ use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -71,6 +72,15 @@ class DashboardController extends AbstractDashboardController
             ->setTitle('Covoiturage <span class="brand-accent">Maroc</span><small>Administration</small>')
             // Un seul thème clair, celui du site : on retire le mode sombre d'EasyAdmin
             ->disableDarkMode();
+    }
+
+    /** Dates à la française dans toutes les listes : 02/12/2026 14:30, à l'heure du Maroc. */
+    public function configureCrud(): Crud
+    {
+        return Crud::new()
+            ->setDateFormat('dd/MM/yyyy')
+            ->setDateTimeFormat('dd/MM/yyyy HH:mm')
+            ->setTimezone('Africa/Casablanca');
     }
 
     /** Les polices et les couleurs du site (thème Furrow, accent bleu océan). */
