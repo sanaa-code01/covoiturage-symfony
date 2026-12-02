@@ -15,9 +15,9 @@ Docker (PHP-FPM, Nginx, MySQL). API externes : Nominatim et OSRM (OpenStreetMap)
 
 | Accueil : carte réelle et trajets sur la route | Réserver une portion, prix en direct |
 |---|---|
-| ![Accueil](docs/captures/accueil.png) | ![Page d'un trajet](docs/captures/trajet.png) |
+| ![Accueil](docs/captures/apercu-accueil.png) | ![Page d'un trajet](docs/captures/apercu-trajet.png) |
 | **Mes réservations : à venir et historique** | **Back-office : tableau de bord** |
-| ![Mes réservations](docs/captures/mes-reservations.png) | ![Tableau de bord](docs/captures/admin-dashboard.png) |
+| ![Mes réservations](docs/captures/apercu-reservations.png) | ![Tableau de bord](docs/captures/apercu-admin.png) |
 
 <details>
 <summary>Toutes les captures</summary>
