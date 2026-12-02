@@ -3,9 +3,15 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Trip;
+use App\Enum\TripStatus;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 class TripCrudController extends AbstractCrudController
@@ -15,14 +21,35 @@ class TripCrudController extends AbstractCrudController
         return Trip::class;
     }
 
-    /*
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('Trajet')
+            ->setEntityLabelInPlural('Trajets')
+            ->setDefaultSort(['id' => 'DESC']);
+    }
+
     public function configureFields(string $pageName): iterable
     {
-        return [
-            IdField::new('id'),
-            TextField::new('title'),
-            TextEditorField::new('description'),
-        ];
+        yield IdField::new('id')->hideOnForm();
+        // Le statut est un enum PHP : EasyAdmin ne sait pas l'afficher seul, on lui donne les libellés
+        yield ChoiceField::new('status', 'Statut')
+            ->setChoices(array_combine(
+                array_map(fn (TripStatus $s) => $s->label(), TripStatus::cases()),
+                TripStatus::cases(),
+            ))
+            ->renderAsBadges();
+        yield TextField::new('route', 'Trajet')
+            ->setVirtual(true)
+            ->formatValue(fn ($value, Trip $trip) => (string) $trip)
+            ->setSortable(false)
+            ->hideOnForm();
+        yield DateTimeField::new('departureAt', 'Départ')->setSortable(false)->hideOnForm();
+        yield AssociationField::new('driver', 'Conducteur');
+        yield AssociationField::new('vehicle', 'Véhicule')->hideOnIndex();
+        yield IntegerField::new('seatsOffered', 'Places');
+        yield TextareaField::new('comment', 'Commentaire')->hideOnIndex();
+        yield DateTimeField::new('createdAt', 'Publié le')->hideOnForm()->hideOnIndex();
+        yield DateTimeField::new('cancelledAt', 'Annulé le')->hideOnForm()->hideOnIndex();
     }
-    */
 }
