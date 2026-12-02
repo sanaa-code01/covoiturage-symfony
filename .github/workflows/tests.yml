@@ -1,0 +1,53 @@
+# Lance les tests PHPUnit à chaque push et pull request, avec une vraie base MySQL 8.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+
+    services:
+      database:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: app
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: test
+      APP_SECRET: ci-secret-sans-valeur
+      DATABASE_URL: "mysql://root:root@127.0.0.1:3306/app?serverVersion=8.0.32&charset=utf8mb4"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_mysql
+          ini-values: date.timezone=Africa/Casablanca
+          coverage: none
+
+      - name: Fichier .env (le dépôt ne contient que .env.example)
+        run: '[ -f .env ] || cp .env.example .env'
+
+      - name: Dépendances Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Base de test
+        run: |
+          php bin/console doctrine:database:create --env=test --if-not-exists
+          php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
+
+      - name: PHPUnit
+        run: php bin/phpunit --testdox
