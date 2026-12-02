@@ -24,7 +24,10 @@ class BookingCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Réservation')
             ->setEntityLabelInPlural('Réservations')
-            ->setDefaultSort(['id' => 'DESC']);
+            ->setDefaultSort(['id' => 'DESC'])
+            // dates à la française : 02/12/2026 14:30
+            ->setDateTimeFormat('dd/MM/yyyy HH:mm')
+            ->setTimezone('Africa/Casablanca');
     }
 
     public function configureFields(string $pageName): iterable
