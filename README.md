@@ -1,5 +1,7 @@
 # Covoiturage Maroc
 
+[![Tests](https://github.com/sanaa-code01/covoiturage-symfony/actions/workflows/tests.yml/badge.svg)](https://github.com/sanaa-code01/covoiturage-symfony/actions/workflows/tests.yml)
+
 Plateforme de covoiturage régional entre les villes du Maroc, réalisée pour le **PFE Challenge EMC**
 (sujet 3 : covoiturage).
 
