@@ -11,7 +11,28 @@ les passagers réservent **tout ou partie** du trajet et paient seulement les tr
 **Stack** : PHP 8.3, Symfony 7.4, Doctrine ORM, MySQL 8, Twig + Bootstrap 5, EasyAdmin 5, PHPUnit,
 Docker (PHP-FPM, Nginx, MySQL). API externes : Nominatim et OSRM (OpenStreetMap), carte Leaflet.
 
+## Aperçu
+
+| Accueil : carte réelle et trajets sur la route | Réserver une portion, prix en direct |
+|---|---|
+| ![Accueil](docs/captures/accueil.png) | ![Page d'un trajet](docs/captures/trajet.png) |
+| **Mes réservations : à venir et historique** | **Back-office : tableau de bord** |
+| ![Mes réservations](docs/captures/mes-reservations.png) | ![Tableau de bord](docs/captures/admin-dashboard.png) |
+
+<details>
+<summary>Toutes les captures</summary>
+
+| | |
+|---|---|
+| **Publier un trajet (prix suggéré)** ![Publier](docs/captures/publier.png) | **Mes trajets (passagers par tronçon)** ![Mes trajets](docs/captures/mes-trajets.png) |
+| **Profil d'un conducteur** ![Profil](docs/captures/profil-conducteur.png) | **Mes véhicules** ![Véhicules](docs/captures/vehicules.png) |
+| **Connexion** ![Connexion](docs/captures/connexion.png) | **Inscription** ![Inscription](docs/captures/inscription.png) |
+| **Back-office : trajets** ![Trajets](docs/captures/admin-trajets.png) | **Back-office : réservations** ![Réservations](docs/captures/admin-reservations.png) |
+
+</details>
+
 ## Lancer le projet
+
 
 ```bash
 git clone https://github.com/sanaa-code01/covoiturage-symfony.git
