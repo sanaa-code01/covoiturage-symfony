@@ -65,6 +65,18 @@ final class DriverScheduleTest extends KernelTestCase
         self::assertSame(2, $this->em->getRepository(Trip::class)->count([]));
     }
 
+    public function testCancelledTripNoLongerBlocks(): void
+    {
+        // Le conducteur annule son trajet de 08:00 → 13:00
+        $first = $this->em->getRepository(Trip::class)->findOneBy([]);
+        $this->tripService->cancelByDriver($first, $this->driver);
+
+        // Il peut donc publier un trajet à la même heure
+        $trip = $this->publish('Essaouira', '10:00', 'Marrakech', '12:30');
+
+        self::assertSame(2, $this->em->getRepository(Trip::class)->count([]));
+    }
+
     private function publish(string $from, string $fromTime, string $to, string $toTime): Trip
     {
         $day = new \DateTimeImmutable('+3 days');
