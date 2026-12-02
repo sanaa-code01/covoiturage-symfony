@@ -215,3 +215,19 @@ Points que l'énoncé ne précise pas, sur lesquels j'ai fait une hypothèse :
 **Ce que j'ai écarté.** Une photo du véhicule (upload, stockage, plaques d'immatriculation = données personnelles) et une version anglaise (le public visé est marocain et francophone) : ce sont des pistes d'amélioration, pas des priorités pour la livraison.
 
 **Mise en œuvre.** J'ai pris les décisions et validé chaque version à l'écran ; le code CSS et JavaScript a été écrit avec Claude.
+
+
+---
+
+## D14 — 2026-12-02 — Un conducteur peut-il publier deux trajets en même temps ?
+
+**Le problème :** rien n'empêchait un conducteur de publier Agadir → Casablanca à 8 h
+et Essaouira → Marrakech à 10 h le même jour. Il ne peut pas conduire deux voitures à la fois,
+et les passagers du deuxième trajet seraient abandonnés.
+
+**Ma décision :** un trajet occupe le conducteur de son premier départ jusqu'à son arrivée
+à la dernière étape. On refuse la publication si cette période chevauche un autre de ses trajets publiés.
+
+**Ce qui reste autorisé :**
+- un trajet qui part après l'arrivée du précédent (Agadir → Casablanca, puis Casablanca → Marrakech l'après-midi) ;
+- un trajet à la place d'un trajet annulé : un trajet annulé ou effectué ne bloque plus rien.
