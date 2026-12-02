@@ -110,4 +110,26 @@ class TripRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Trajets publiés du conducteur qui se chevauchent avec la période [start, end] (décision D14).
+     * Un trajet occupe le conducteur de son premier départ à son arrivée à la dernière étape.
+     *
+     * @return list<Trip>
+     */
+    public function findOverlappingForDriver(User $driver, \DateTimeImmutable $start, \DateTimeImmutable $end): array
+    {
+        return $this->createQueryBuilder('t')
+            ->join('t.stops', 's')
+            ->where('t.driver = :driver')
+            ->andWhere('t.status = :published')
+            ->groupBy('t.id')
+            ->having('MIN(s.departureAt) < :end AND MAX(s.departureAt) > :start')
+            ->setParameter('driver', $driver)
+            ->setParameter('published', TripStatus::PUBLISHED->value)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->getQuery()
+            ->getResult();
+    }
 }

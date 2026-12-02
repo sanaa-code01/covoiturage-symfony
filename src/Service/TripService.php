@@ -64,6 +64,21 @@ final class TripService
             $previous = $stop['departureAt'];
         }
 
+        // Décision D14 : un conducteur ne peut pas conduire deux trajets en même temps
+        $start = array_values($stops)[0]['departureAt'];
+        $overlapping = $this->em->getRepository(Trip::class)->findOverlappingForDriver($driver, $start, $previous);
+        if ([] !== $overlapping) {
+            $other = $overlapping[0];
+            throw new BusinessRuleException(sprintf(
+                'Vous avez déjà le trajet %s → %s le %s de %s à %s : un conducteur ne peut pas conduire deux trajets en même temps.',
+                $other->getFirstStop()->getCity()->getName(),
+                $other->getLastStop()->getCity()->getName(),
+                $other->getFirstStop()->getDepartureAt()->format('d/m'),
+                $other->getFirstStop()->getDepartureAt()->format('H:i'),
+                $other->getLastStop()->getDepartureAt()->format('H:i'),
+            ));
+        }
+
         $trip = (new Trip())
             ->setDriver($driver)
             ->setVehicle($vehicle)
